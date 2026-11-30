@@ -3,7 +3,7 @@ on:
   schedule:
     - cron: "*/5 * * * *"
   push:
-    paths: [".github/workflows/worker.yml", "worker.py", "costs.py"]
+    paths: [".github/workflows/worker.yml", "worker.py", "costs.py", "probe.py"]
   workflow_dispatch:
 
 concurrency:
@@ -23,6 +23,9 @@ jobs:
           python-version: "3.11"
       - name: Run engine
         run: python worker.py || echo "ENGINE_FAILED"
+      - name: Probe APIs
+        if: always()
+        run: python probe.py || echo "PROBE_FAILED"
       - name: Cost audit
         run: timeout 120 python costs.py || echo "COSTS_FAILED"
       - name: Commit results
