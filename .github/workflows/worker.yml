@@ -41,12 +41,19 @@ jobs:
         if: always()
         run: |
           if python pace.py; then
-            echo "dispatching next run..."
-            curl -sS -o /dev/null -w "dispatch http %{http_code}\n" -X POST \
+            CODE=\$(curl -sS -m 30 -w "%{http_code}" -o /tmp/disp.json -X POST \
               -H "Accept: application/vnd.github+json" \
-              -H "Authorization: Bearer $GITHUB_TOKEN" \
+              -H "Authorization: Bearer \$GITHUB_TOKEN" \
               https://api.github.com/repos/palcikia-crypto/pseudo-options-lab/actions/workflows/worker.yml/dispatches \
-              -d '{"ref":"main"}'
+              -d '{"ref":"main"}') || CODE="curl_err"
+            echo "dispatch http=\$CODE body=\$(head -c 200 /tmp/disp.json 2>/dev/null)" | tee results/chain.log
           else
-            echo "chain disabled, skip dispatch"
+            echo "chain disabled (loop.json)" | tee results/chain.log
           fi
+      - name: Commit chain log
+        if: always()
+        run: |
+          git add results/chain.log || true
+          git diff --cached --quiet || git commit -m "chain: $(date -u +%FT%TZ)"
+          git pull --rebase -X ours origin main || true
+          git push || echo "PUSH_FAILED"
