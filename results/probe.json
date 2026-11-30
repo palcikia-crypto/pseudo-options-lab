@@ -1,0 +1,49 @@
+{
+ "ts": "2026-11-30T04:09:27.600889+00:00",
+ "results": {
+  "https://api.bybit.com/v5/market/time": {
+   "status": 403,
+   "err": "HTTP Error 403: Forbidden"
+  },
+  "https://api.bytick.com/v5/market/time": {
+   "status": 403,
+   "err": "HTTP Error 403: Forbidden"
+  },
+  "https://api.bybit.nl/v5/market/time": {
+   "status": 403,
+   "err": "HTTP Error 403: Forbidden"
+  },
+  "https://api.okx.com/api/v5/public/time": {
+   "status": null,
+   "err": "URLError: <urlopen error [Errno -5] No address associated with hostname>"
+  },
+  "https://aws.api.okx.com/api/v5/public/time": {
+   "status": null,
+   "err": "URLError: <urlopen error [Errno -5] No address associated with hostname>"
+  },
+  "https://api.binance.com/api/v3/time": {
+   "status": 451,
+   "err": "HTTP Error 451: "
+  },
+  "https://api1.binance.com/api/v3/time": {
+   "status": 451,
+   "err": "HTTP Error 451: "
+  },
+  "https://api.gateio.ws/api/v4/spot/time": {
+   "status": 200,
+   "body": "{\"server_time\":1796011769355}"
+  },
+  "https://api.kucoin.com/api/v1/timestamp": {
+   "status": 200,
+   "body": "{\"code\":\"200000\",\"data\":1796011769582}"
+  },
+  "https://fapi.binance.com/fapi/v1/time": {
+   "status": 451,
+   "err": "HTTP Error 451: "
+  },
+  "https://api.huobi.pro/v1/common/timestamp": {
+   "status": 200,
+   "body": "{\"status\":\"ok\",\"data\":1796011770034}"
+  }
+ }
+}
