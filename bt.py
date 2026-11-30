@@ -1,17 +1,20 @@
 #!/usr/bin/env python3
-"""BT - исторический прогон правил ТЗ «псевдо-опционы» по окнам 7d/30d/180d/365d.
+"""BT - исторический прогон правил ТЗ «псевдо-опционы».
 
-Окна 7d и 30d: точный 1m-режим (сигналы 1m, тренд 5m EMA21) как в live-движке.
-Окна 180d и 365d: 5m-режим (сигналы 5m, тренд 25m EMA21) - проверка устойчивости
-правил на другом темпе; тайм-стоп = 20 баров сигнального ТФ.
+Запускается из .github/workflows/bt.yml МАТРИЦЕЙ: один job = одно окно
+(env BT_WINDOW = "wname,tf,days"). Пишет results/bt_part_{wname}.json
++ артефакт bt-part-{wname}. Финальную сборку делает job merge (bt_merge.py).
 
-Честно НЕ моделируется (учитывать при чтении отчёта):
-- OBI-фильтр стакана >= 1.2 (исторических стаканов нет) - в реале часть сигналов отсеется;
-- глобальный лимит 4 позиции и дневной стоп-аут -4% (пары считаются независимо);
-- исполнение по живому стакану: вход = close сигнального бара (мейкер).
+Окна 7d/30d: точный 1m-режим (сигналы 1m, тренд 5m EMA21) как в live-движке.
+Окна 180d/365d: 5m-режим (сигналы 5m, тренд 25m EMA21) - устойчивость правил
+на другом темпе; тайм-стоп = 20 баров сигнального ТФ.
+
+Честно НЕ моделируется:
+- OBI-фильтр стакана >= 1.2 (исторических стаканов нет);
+- глобальный лимит 4 позиции и дневной стоп-аут -4% (пары независимы);
+- вход = close сигнального бара (мейкер), без живого стакана.
 
 Комиссии как в live: вход мейкер 0.02%, SL тейкер 0.05%, TP/безубыток/тайм-стоп мейкер 0.02%.
-Результат в R (риск = 1 SL); в долларах прокси: 1R = 1% баланса = ~10$ при старте $1000.
 """
 import json
 import os
@@ -26,7 +29,6 @@ CACHE = "/tmp/bt_cache"
 SYMBOLS = ["BTC_USDT", "ETH_USDT", "SOL_USDT", "XRP_USDT", "DOGE_USDT", "SUI_USDT",
            "AVAX_USDT", "LINK_USDT", "ADA_USDT", "BNB_USDT", "NEAR_USDT", "APT_USDT",
            "ARB_USDT", "OP_USDT", "PEPE_USDT"]
-WINDOWS = [("7d", "1m", 7), ("30d", "1m", 30), ("180d", "5m", 180), ("365d", "5m", 365)]
 MAKER, TAKER = 0.0002, 0.0005
 MIN_ATR_PCT = 0.12
 SL_MIN_PCT, SL_MAX_PCT = 0.0015, 0.006
@@ -36,14 +38,13 @@ BASE_RR, BASE_VOL, BASE_SL = 2.5, 1.8, 1.5
 RR_GRID = [2.0, 2.5, 3.0]
 VOL_GRID = [1.5, 1.8, 2.2]
 SL_GRID = [1.2, 1.5]
-RISK_USD0 = 10.0  # 1R в долларах при балансе $1000 (не компаундируем)
 
 
 def log(msg):
     print(f"[bt {datetime.now(timezone.utc).strftime('%H:%M:%S')}] {msg}", flush=True)
 
 
-def http_json(url, retries=3, timeout=20):
+def http_json(url, retries=3, timeout=15):
     for i in range(retries):
         try:
             req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 pseudo-opt-bt/1.0"})
@@ -52,7 +53,7 @@ def http_json(url, retries=3, timeout=20):
         except Exception as e:
             if i == retries - 1:
                 log(f"http FAIL {url[:90]}: {type(e).__name__}: {e}")
-            time.sleep(0.6 * (i + 1))
+            time.sleep(0.5 * (i + 1))
     return None
 
 
@@ -85,14 +86,13 @@ def fetch_bars(symbol, interval, days):
                 except Exception:
                     pass
         cur += 999 * tf
-        time.sleep(0.04)
+        time.sleep(0.03)
     bars = [out[k] for k in sorted(out)]
     try:
         with open(path, "w") as f:
             json.dump(bars, f)
     except Exception:
         pass
-    log(f"fetch {symbol} {interval} {days}d: {len(bars)} bars")
     return bars
 
 
@@ -179,7 +179,6 @@ def ema_series(closes, n=21):
 
 
 def aggregate25(bars):
-    """5m бары -> 25m бары (тренд-ТФ для 5m-режима)."""
     buckets = {}
     for b in bars:
         key = b["t"] // 1500000
@@ -196,20 +195,16 @@ def aggregate25(bars):
 
 
 class Trend:
-    """Тренд-ТФ: close/EMA21 последнего ЗАКРЫТОГО тренд-бара на момент бара сигнала."""
-
     def __init__(self, tbars):
         closes = [b["c"] for b in tbars]
-        ema = ema_series(closes, 21)
-        self.t_end = [b["t"] + (60000 if len(tbars) and False else 0) for b in tbars]
-        tf_ms = tbars[1]["t"] - tbars[0]["t"] if len(tbars) > 1 else 300000
-        self.t_end = [b["t"] + tf_ms for b in tbars]
+        self.t_end = []
         self.c = closes
-        self.ema = ema
-        self.tf_ms = tf_ms
+        self.ema = ema_series(closes, 21)
+        tf_ms = tbars[1]["t"] - tbars[0]["t"] if len(tbars) > 1 else 300000
+        for b in tbars:
+            self.t_end.append(b["t"] + tf_ms)
 
     def at(self, bar_end_ms):
-        """Последний тренд-бар, закрытый к моменту bar_end_ms."""
         lo, hi, ans = 0, len(self.t_end) - 1, None
         while lo <= hi:
             mid = (lo + hi) // 2
@@ -218,12 +213,12 @@ class Trend:
                 lo = mid + 1
             else:
                 hi = mid - 1
-        if ans is None or self.ema[ans] is None:
+        if ans is None or ans >= len(self.ema) or self.ema[ans] is None:
             return None, None
         return self.c[ans], self.ema[ans]
 
 
-def build_signals(bars, trend, vol_mult, sl_mult_unused):
+def build_signals(bars, trend, vol_mult):
     n = len(bars)
     highs = [b["h"] for b in bars]
     lows = [b["l"] for b in bars]
@@ -292,7 +287,7 @@ def replay(bars, sigs, atrs, rr_mult, sl_mult):
                 raw = (exit_px - pos["entry"]) if pos["side"] == "long" else (pos["entry"] - exit_px)
                 fee = (pos["entry"] + exit_px) * (MAKER + fee_out)
                 trades.append({"i": pos["i0"], "side": pos["side"],
-                               "R": (raw - fee) / pos["sd"], "reason": reason,
+                               "R": round((raw - fee) / pos["sd"], 4), "reason": reason,
                                "hold": i - pos["fi"], "t": bars[pos["i0"]]["t"]})
                 pos = None
             continue
@@ -317,7 +312,7 @@ def replay(bars, sigs, atrs, rr_mult, sl_mult):
 
 def stats(trades):
     if not trades:
-        return {"trades": 0, "sum_R": 0.0, "winrate": None, "pf": None, "maxdd_R": 0.0}
+        return {"trades": 0, "sum_R": 0.0, "winrate": None, "pf": None, "maxdd_R": 0.0, "exits": {}}
     wins = [t["R"] for t in trades if t["R"] > 0]
     losses = [-t["R"] for t in trades if t["R"] <= 0]
     cum = peak = mdd = 0.0
@@ -334,157 +329,77 @@ def stats(trades):
             "maxdd_R": round(mdd, 2), "exits": reasons}
 
 
-def main():
+def run_window(wname, tf, days):
     t0 = time.time()
-    report = {"generated": datetime.now(timezone.utc).isoformat(timespec="seconds"),
-              "windows": {}, "sweep": [], "stability": {}, "by_hour": {}, "notes": [
-                  "OBI-фильтр и лимит 4 позиции не смоделированы (см. докстринг)",
-                  "180d/365d - сигналы на 5m, тренд 25m (устойчивость правил на другом темпе)",
-                  "SL и TP в одной свече = засчитан SL (худший случай), как в live"]}
-
-    bars_30d_1m = {}
-    for wname, tf, days in WINDOWS:
-        per_pair = {}
-        all_trades = []
-        for sym in SYMBOLS:
-            bars = fetch_bars(sym, tf, days)
-            if tf == "1m":
-                tbars = fetch_bars(sym, "5m", days)
-                if wname == "30d":
-                    bars_30d_1m[sym] = bars
-            else:
-                tbars = aggregate25(bars)
-            if len(bars) < 60 or len(tbars) < 30:
-                per_pair[sym] = {"trades": 0, "note": "мало истории"}
-                continue
-            trend = Trend(tbars)
-            sigs, atrs = build_signals(bars, trend, BASE_VOL, BASE_SL)
-            trades = replay(bars, sigs, atrs, BASE_RR, BASE_SL)
-            for t in trades:
-                t["symbol"] = sym
-            all_trades.extend(trades)
-            per_pair[sym] = stats(trades)
-        total = stats(all_trades)
-        total["usd_proxy"] = round(total["sum_R"] * RISK_USD0, 1)
-        report["windows"][wname] = {"tf": tf, "total": total, "pairs": per_pair}
-        log(f"window {wname} ({tf}): trades={total.get('trades')} sumR={total.get('sum_R')} wr={total.get('winrate')}")
-
-        by_hour = {}
-        for t in all_trades:
-            h = datetime.fromtimestamp(t["t"] / 1000, tz=timezone.utc).hour
-            d = by_hour.setdefault(h, {"n": 0, "sum_R": 0.0})
-            d["n"] += 1
-            d["sum_R"] += t["R"]
-        report["by_hour"][wname] = {str(h): {"n": d["n"], "sum_R": round(d["sum_R"], 2)}
-                                    for h, d in sorted(by_hour.items())}
-
-        if wname == "365d":
-            months = {}
-            for t in all_trades:
-                key = datetime.fromtimestamp(t["t"] / 1000, tz=timezone.utc).strftime("%Y-%m")
-                d = months.setdefault(key, {"n": 0, "sum_R": 0.0})
-                d["n"] += 1
-                d["sum_R"] += t["R"]
-            report["months_365d"] = {k: {"n": d["n"], "sum_R": round(d["sum_R"], 2)}
-                                     for k, d in sorted(months.items())}
-
-    # устойчивость по парам: в скольких окнах sum_R > 0
-    stab = {}
+    per_pair = {}
+    all_trades = []
+    bars_1m = {}
     for sym in SYMBOLS:
-        wins = 0
-        tot = 0.0
-        ntr = 0
-        for wname, _, _ in WINDOWS:
-            ps = report["windows"][wname]["pairs"].get(sym, {})
-            if ps.get("trades"):
-                tot += ps["sum_R"]
-                ntr += ps["trades"]
-                if ps["sum_R"] > 0:
-                    wins += 1
-        stab[sym] = {"pos_windows": wins, "of": 4, "sum_R": round(tot, 2), "trades": ntr,
-                     "verdict": ("GRAIL" if wins == 4 and ntr >= 10 else
-                                 ("solid" if wins >= 3 else
-                                  ("neutral" if wins == 2 else "KILL")))}
-    report["stability"] = stab
+        bars = fetch_bars(sym, tf, days)
+        if tf == "1m":
+            tbars = fetch_bars(sym, "5m", days)
+            bars_1m[sym] = bars
+        else:
+            tbars = aggregate25(bars)
+        if len(bars) < 60 or len(tbars) < 30:
+            per_pair[sym] = {"trades": 0, "note": "мало истории"}
+            continue
+        trend = Trend(tbars)
+        sigs, atrs = build_signals(bars, trend, BASE_VOL)
+        trades = replay(bars, sigs, atrs, BASE_RR, BASE_SL)
+        for t in trades:
+            t["symbol"] = sym
+        all_trades.extend(trades)
+        per_pair[sym] = stats(trades)
+        log(f"{wname} {sym}: {len(trades)} trades, sumR={per_pair[sym].get('sum_R')} ({time.time() - t0:.0f}s)")
 
-    # sweep параметров на 30d (1m), метрики по всем парам вместе
-    if bars_30d_1m:
-        combos = [(rr, vm, sm) for rr in RR_GRID for vm in VOL_GRID for sm in SL_GRID]
-        for rr, vm, sm in combos:
-            all_tr = []
-            for sym, bars in bars_30d_1m.items():
-                tbars = fetch_bars(sym, "5m", 30)
-                if len(bars) < 60 or len(tbars) < 30:
-                    continue
-                trend = Trend(tbars)
-                sigs, atrs = build_signals(bars, trend, vm, sm)
-                all_tr.extend(replay(bars, sigs, atrs, rr, sm))
-            st = stats(all_tr)
-            report["sweep"].append({"rr": rr, "vol": vm, "sl_mult": sm,
-                                    "trades": st.get("trades", 0), "sum_R": st.get("sum_R"),
-                                    "winrate": st.get("winrate"), "maxdd_R": st.get("maxdd_R")})
-            log(f"sweep rr={rr} vol={vm} sl={sm}: trades={st.get('trades')} sumR={st.get('sum_R')}")
+    total = stats(all_trades)
+    total["usd_proxy"] = round(total["sum_R"] * 10.0, 1)
 
-    # аудит издержек: join с costs.json (walk5, spread) -> кандидаты на исключение
-    try:
-        with open(os.path.join(RESULTS, "costs.json")) as f:
-            costs = json.load(f)
-        cj = {}
-        for sym in SYMBOLS:
-            c = costs.get(sym) if isinstance(costs, dict) else None
-            if isinstance(c, dict):
-                cj[sym] = {k: c.get(k) for k in ("spread_bps", "walk5_bps", "depth_top5_usd")
-                           if c.get(k) is not None}
-        if cj:
-            report["costs_join"] = cj
-    except Exception:
-        pass
+    by_hour = {}
+    for t in all_trades:
+        h = datetime.fromtimestamp(t["t"] / 1000, tz=timezone.utc).hour
+        d = by_hour.setdefault(str(h), {"n": 0, "sum_R": 0.0})
+        d["n"] += 1
+        d["sum_R"] = round(d["sum_R"] + t["R"], 2)
 
+    months = {}
+    for t in all_trades:
+        key = datetime.fromtimestamp(t["t"] / 1000, tz=timezone.utc).strftime("%Y-%m")
+        d = months.setdefault(key, {"n": 0, "sum_R": 0.0})
+        d["n"] += 1
+        d["sum_R"] = round(d["sum_R"] + t["R"], 2)
+
+    sweep = []
+    if wname == "30d":
+        for rr in [2.0, 2.5, 3.0]:
+            for vm in [1.5, 1.8, 2.2]:
+                for sm in [1.2, 1.5]:
+                    all_tr = []
+                    for sym, bars in bars_1m.items():
+                        tbars = fetch_bars(sym, "5m", 30)
+                        if len(bars) < 60 or len(tbars) < 30:
+                            continue
+                        trend = Trend(tbars)
+                        sigs, atrs = build_signals(bars, trend, vm)
+                        all_tr.extend(replay(bars, sigs, atrs, rr, sm))
+                    st = stats(all_tr)
+                    sweep.append({"rr": rr, "vol": vm, "sl_mult": sm, "trades": st["trades"],
+                                  "sum_R": st["sum_R"], "winrate": st["winrate"], "maxdd_R": st["maxdd_R"]})
+                    log(f"sweep rr={rr} vol={vm} sl={sm}: n={st['trades']} sumR={st['sum_R']}")
+
+    part = {"window": wname, "tf": tf, "total": total, "pairs": per_pair,
+            "by_hour": by_hour, "months": months, "sweep": sweep,
+            "generated": datetime.now(timezone.utc).isoformat(timespec="seconds")}
     os.makedirs(RESULTS, exist_ok=True)
-    with open(os.path.join(RESULTS, "bt_report.json"), "w") as f:
-        json.dump(report, f, indent=1, ensure_ascii=False)
-    with open(os.path.join(RESULTS, "BT_REPORT.md"), "w") as f:
-        f.write(render_md(report))
-    log(f"done in {time.time() - t0:.0f}s")
-
-
-def render_md(r):
-    lines = ["# BT: псевдо-опционы, прогон по окнам", "",
-             f"Сгенерировано: {r['generated']} UTC. 1R = риск сделки = 1% баланса (~10$ при $1000).", ""]
-    lines.append("| Окно | ТФ | Сделок | Сумма R | Winrate | PF | MaxDD(R) | $ прокси |")
-    lines.append("|---|---|---|---|---|---|---|---|")
-    for w, d in r["windows"].items():
-        t = d["total"]
-        lines.append(f"| {w} | {d['tf']} | {t.get('trades',0)} | {t.get('sum_R',0)} | "
-                     f"{t.get('winrate') or '-'}% | {t.get('pf') or '-'} | {t.get('maxdd_R',0)} | {t.get('usd_proxy',0)}$ |")
-    lines.append("")
-    lines.append("## Устойчивость по парам (окна 7d/30d/180d/365d)")
-    lines.append("")
-    lines.append("| Пара | Положит. окон | Сумма R | Сделок | Вердикт |")
-    lines.append("|---|---|---|---|---|")
-    for sym, s in sorted(r["stability"].items(), key=lambda kv: -kv[1]["sum_R"]):
-        lines.append(f"| {sym} | {s['pos_windows']}/{s['of']} | {s['sum_R']} | {s['trades']} | {s['verdict']} |")
-    if "months_365d" in r:
-        lines.append("")
-        lines.append("## Помесячно (365d, все пары)")
-        lines.append("")
-        lines.append("| Месяц | Сделок | Сумма R |")
-        lines.append("|---|---|---|")
-        for m, d in r["months_365d"].items():
-            lines.append(f"| {m} | {d['n']} | {d['sum_R']} |")
-    lines.append("")
-    lines.append("## Свип параметров (30d, 1m): rr x vol_mult x sl_mult")
-    lines.append("")
-    lines.append("| RR | Vol x | SL mult | Сделок | Сумма R | Winrate | MaxDD(R) |")
-    lines.append("|---|---|---|---|---|---|---|")
-    for s in r["sweep"]:
-        lines.append(f"| {s['rr']} | {s['vol']} | {s['sl_mult']} | {s['trades']} | "
-                     f"{s['sum_R']} | {s['winrate'] or '-'}% | {s['maxdd_R']} |")
-    lines.append("")
-    lines.append("Ограничения: OBI-фильтр и лимит 4 позиции не смоделированы; "
-                 "180d/365d - сигналы на 5m (устойчивость темпа). Читай как направление, не как гарантию.")
-    return "\n".join(lines) + "\n"
+    with open(os.path.join(RESULTS, f"bt_part_{wname}.json"), "w") as f:
+        json.dump(part, f, ensure_ascii=False)
+    log(f"window {wname} done in {time.time() - t0:.0f}s: n={total['trades']} sumR={total['sum_R']} wr={total['winrate']}")
 
 
 if __name__ == "__main__":
-    main()
+    spec = os.environ.get("BT_WINDOW", "")
+    if not spec:
+        raise SystemExit("BT_WINDOW env required, e.g. 30d,1m,30")
+    wname, tf, days = spec.split(",")
+    run_window(wname.strip(), tf.strip(), int(days))

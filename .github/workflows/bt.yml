@@ -2,15 +2,42 @@ name: bt
 on:
   workflow_dispatch:
   push:
-    paths: ["bt.py", ".github/workflows/bt.yml"]
+    paths: ["bt.py", "bt_merge.py", ".github/workflows/bt.yml"]
 
 concurrency:
   group: bt
 
 jobs:
-  backtest:
+  windows:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {win: "7d,1m,7", name: 7d}
+          - {win: "30d,1m,30", name: 30d}
+          - {win: "180d,5m,180", name: 180d}
+          - {win: "365d,5m,365", name: 365d}
     runs-on: ubuntu-latest
-    timeout-minutes: 55
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Backtest window
+        env:
+          BT_WINDOW: ${{ matrix.win }}
+        run: python bt.py
+      - name: Upload part
+        uses: actions/upload-artifact@v4
+        with:
+          name: bt-part-${{ matrix.name }}
+          path: results/bt_part_${{ matrix.name }}.json
+
+  merge:
+    needs: windows
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
     permissions:
       contents: write
     steps:
@@ -18,8 +45,18 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
-      - name: Backtest all windows
-        run: python bt.py
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: bt-part-*
+          path: artifacts
+          merge-multiple: true
+      - name: Assemble parts
+        run: |
+          mkdir -p results
+          cp artifacts/bt_part_*.json results/ 2>/dev/null || true
+          ls -la results
+      - name: Merge report
+        run: python bt_merge.py
       - name: Commit report
         if: always()
         run: |
