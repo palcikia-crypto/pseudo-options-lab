@@ -1,108 +1,33 @@
-[2026-11-30T04:08:17+00:00] engine start, fetch budget 240s
-[2026-11-30T04:08:17+00:00] http fail 1: HTTPError: HTTP Error 403: Forbidden
-[2026-11-30T04:08:18+00:00] http fail 2: HTTPError: HTTP Error 403: Forbidden
-[2026-11-30T04:08:19+00:00] http fail 1: HTTPError: HTTP Error 403: Forbidden
-[2026-11-30T04:08:19+00:00] http fail 2: HTTPError: HTTP Error 403: Forbidden
-[2026-11-30T04:08:21+00:00] http fail 1: HTTPError: HTTP Error 403: Forbidden
-[2026-11-30T04:08:21+00:00] http fail 2: HTTPError: HTTP Error 403: Forbidden
-[2026-11-30T04:08:22+00:00] skip BTCUSDT: мало данных (m1=0 m5=0 ob=False)
-[2026-11-30T04:08:22+00:00] http fail 1: HTTPError: HTTP Error 403: Forbidden
-[2026-11-30T04:08:23+00:00] http fail 2: HTTPError: HTTP Error 403: Forbidden
-[2026-11-30T04:08:24+00:00] http fail 1: HTTPError: HTTP Error 403: Forbidden
-[2026-11-30T04:08:24+00:00] http fail 2: HTTPError: HTTP Error 403: Forbidden
-[2026-11-30T04:08:25+00:00] http fail 1: HTTPError: HTTP Error 403: Forbidden
-[2026-11-30T04:08:26+00:00] http fail 2: HTTPError: HTTP Error 403: Forbidden
-[2026-11-30T04:08:27+00:00] skip ETHUSDT: мало данных (m1=0 m5=0 ob=False)
-[2026-11-30T04:08:27+00:00] http fail 1: HTTPError: HTTP Error 403: Forbidden
-[2026-11-30T04:08:27+00:00] http fail 2: HTTPError: HTTP Error 403: Forbidden
-[2026-11-30T04:08:28+00:00] http fail 1: HTTPError: HTTP Error 403: Forbidden
-[2026-11-30T04:08:29+00:00] http fail 2: HTTPError: HTTP Error 403: Forbidden
-[2026-11-30T04:08:30+00:00] http fail 1: HTTPError: HTTP Error 403: Forbidden
-[2026-11-30T04:08:30+00:00] http fail 2: HTTPError: HTTP Error 403: Forbidden
-[2026-11-30T04:08:31+00:00] skip SOLUSDT: мало данных (m1=0 m5=0 ob=False)
-[2026-11-30T04:08:31+00:00] http fail 1: HTTPError: HTTP Error 403: Forbidden
-[2026-11-30T04:08:32+00:00] http fail 2: HTTPError: HTTP Error 403: Forbidden
-[2026-11-30T04:08:33+00:00] http fail 1: HTTPError: HTTP Error 403: Forbidden
-[2026-11-30T04:08:34+00:00] http fail 2: HTTPError: HTTP Error 403: Forbidden
-[2026-11-30T04:08:35+00:00] http fail 1: HTTPError: HTTP Error 403: Forbidden
-[2026-11-30T04:08:35+00:00] http fail 2: HTTPError: HTTP Error 403: Forbidden
-[2026-11-30T04:08:36+00:00] skip XRPUSDT: мало данных (m1=0 m5=0 ob=False)
-[2026-11-30T04:08:36+00:00] http fail 1: HTTPError: HTTP Error 403: Forbidden
-[2026-11-30T04:08:37+00:00] http fail 2: HTTPError: HTTP Error 403: Forbidden
-[2026-11-30T04:08:38+00:00] http fail 1: HTTPError: HTTP Error 403: Forbidden
-[2026-11-30T04:08:38+00:00] http fail 2: HTTPError: HTTP Error 403: Forbidden
-[2026-11-30T04:08:39+00:00] http fail 1: HTTPError: HTTP Error 403: Forbidden
-[2026-11-30T04:08:40+00:00] http fail 2: HTTPError: HTTP Error 403: Forbidden
-[2026-11-30T04:08:41+00:00] skip DOGEUSDT: мало данных (m1=0 m5=0 ob=False)
-[2026-11-30T04:08:41+00:00] http fail 1: HTTPError: HTTP Error 403: Forbidden
-[2026-11-30T04:08:41+00:00] http fail 2: HTTPError: HTTP Error 403: Forbidden
-[2026-11-30T04:08:42+00:00] http fail 1: HTTPError: HTTP Error 403: Forbidden
-[2026-11-30T04:08:43+00:00] http fail 2: HTTPError: HTTP Error 403: Forbidden
-[2026-11-30T04:08:44+00:00] http fail 1: HTTPError: HTTP Error 403: Forbidden
-[2026-11-30T04:08:44+00:00] http fail 2: HTTPError: HTTP Error 403: Forbidden
-[2026-11-30T04:08:45+00:00] skip SUIUSDT: мало данных (m1=0 m5=0 ob=False)
-[2026-11-30T04:08:45+00:00] http fail 1: HTTPError: HTTP Error 403: Forbidden
-[2026-11-30T04:08:46+00:00] http fail 2: HTTPError: HTTP Error 403: Forbidden
-[2026-11-30T04:08:47+00:00] http fail 1: HTTPError: HTTP Error 403: Forbidden
-[2026-11-30T04:08:47+00:00] http fail 2: HTTPError: HTTP Error 403: Forbidden
-[2026-11-30T04:08:48+00:00] http fail 1: HTTPError: HTTP Error 403: Forbidden
-[2026-11-30T04:08:49+00:00] http fail 2: HTTPError: HTTP Error 403: Forbidden
-[2026-11-30T04:08:50+00:00] skip AVAXUSDT: мало данных (m1=0 m5=0 ob=False)
-[2026-11-30T04:08:50+00:00] http fail 1: HTTPError: HTTP Error 403: Forbidden
-[2026-11-30T04:08:50+00:00] http fail 2: HTTPError: HTTP Error 403: Forbidden
-[2026-11-30T04:08:51+00:00] http fail 1: HTTPError: HTTP Error 403: Forbidden
-[2026-11-30T04:08:52+00:00] http fail 2: HTTPError: HTTP Error 403: Forbidden
-[2026-11-30T04:08:53+00:00] http fail 1: HTTPError: HTTP Error 403: Forbidden
-[2026-11-30T04:08:54+00:00] http fail 2: HTTPError: HTTP Error 403: Forbidden
-[2026-11-30T04:08:55+00:00] skip LINKUSDT: мало данных (m1=0 m5=0 ob=False)
-[2026-11-30T04:08:55+00:00] http fail 1: HTTPError: HTTP Error 403: Forbidden
-[2026-11-30T04:08:55+00:00] http fail 2: HTTPError: HTTP Error 403: Forbidden
-[2026-11-30T04:08:56+00:00] http fail 1: HTTPError: HTTP Error 403: Forbidden
-[2026-11-30T04:08:57+00:00] http fail 2: HTTPError: HTTP Error 403: Forbidden
-[2026-11-30T04:08:58+00:00] http fail 1: HTTPError: HTTP Error 403: Forbidden
-[2026-11-30T04:08:58+00:00] http fail 2: HTTPError: HTTP Error 403: Forbidden
-[2026-11-30T04:08:59+00:00] skip ADAUSDT: мало данных (m1=0 m5=0 ob=False)
-[2026-11-30T04:08:59+00:00] http fail 1: HTTPError: HTTP Error 403: Forbidden
-[2026-11-30T04:09:00+00:00] http fail 2: HTTPError: HTTP Error 403: Forbidden
-[2026-11-30T04:09:01+00:00] http fail 1: HTTPError: HTTP Error 403: Forbidden
-[2026-11-30T04:09:01+00:00] http fail 2: HTTPError: HTTP Error 403: Forbidden
-[2026-11-30T04:09:02+00:00] http fail 1: HTTPError: HTTP Error 403: Forbidden
-[2026-11-30T04:09:03+00:00] http fail 2: HTTPError: HTTP Error 403: Forbidden
-[2026-11-30T04:09:04+00:00] skip BNBUSDT: мало данных (m1=0 m5=0 ob=False)
-[2026-11-30T04:09:04+00:00] http fail 1: HTTPError: HTTP Error 403: Forbidden
-[2026-11-30T04:09:04+00:00] http fail 2: HTTPError: HTTP Error 403: Forbidden
-[2026-11-30T04:09:05+00:00] http fail 1: HTTPError: HTTP Error 403: Forbidden
-[2026-11-30T04:09:06+00:00] http fail 2: HTTPError: HTTP Error 403: Forbidden
-[2026-11-30T04:09:07+00:00] http fail 1: HTTPError: HTTP Error 403: Forbidden
-[2026-11-30T04:09:07+00:00] http fail 2: HTTPError: HTTP Error 403: Forbidden
-[2026-11-30T04:09:08+00:00] skip NEARUSDT: мало данных (m1=0 m5=0 ob=False)
-[2026-11-30T04:09:08+00:00] http fail 1: HTTPError: HTTP Error 403: Forbidden
-[2026-11-30T04:09:09+00:00] http fail 2: HTTPError: HTTP Error 403: Forbidden
-[2026-11-30T04:09:10+00:00] http fail 1: HTTPError: HTTP Error 403: Forbidden
-[2026-11-30T04:09:10+00:00] http fail 2: HTTPError: HTTP Error 403: Forbidden
-[2026-11-30T04:09:11+00:00] http fail 1: HTTPError: HTTP Error 403: Forbidden
-[2026-11-30T04:09:12+00:00] http fail 2: HTTPError: HTTP Error 403: Forbidden
-[2026-11-30T04:09:13+00:00] skip APTUSDT: мало данных (m1=0 m5=0 ob=False)
-[2026-11-30T04:09:13+00:00] http fail 1: HTTPError: HTTP Error 403: Forbidden
-[2026-11-30T04:09:14+00:00] http fail 2: HTTPError: HTTP Error 403: Forbidden
-[2026-11-30T04:09:15+00:00] http fail 1: HTTPError: HTTP Error 403: Forbidden
-[2026-11-30T04:09:15+00:00] http fail 2: HTTPError: HTTP Error 403: Forbidden
-[2026-11-30T04:09:16+00:00] http fail 1: HTTPError: HTTP Error 403: Forbidden
-[2026-11-30T04:09:17+00:00] http fail 2: HTTPError: HTTP Error 403: Forbidden
-[2026-11-30T04:09:18+00:00] skip ARBUSDT: мало данных (m1=0 m5=0 ob=False)
-[2026-11-30T04:09:18+00:00] http fail 1: HTTPError: HTTP Error 403: Forbidden
-[2026-11-30T04:09:18+00:00] http fail 2: HTTPError: HTTP Error 403: Forbidden
-[2026-11-30T04:09:19+00:00] http fail 1: HTTPError: HTTP Error 403: Forbidden
-[2026-11-30T04:09:20+00:00] http fail 2: HTTPError: HTTP Error 403: Forbidden
-[2026-11-30T04:09:21+00:00] http fail 1: HTTPError: HTTP Error 403: Forbidden
-[2026-11-30T04:09:21+00:00] http fail 2: HTTPError: HTTP Error 403: Forbidden
-[2026-11-30T04:09:22+00:00] skip OPUSDT: мало данных (m1=0 m5=0 ob=False)
-[2026-11-30T04:09:22+00:00] http fail 1: HTTPError: HTTP Error 403: Forbidden
-[2026-11-30T04:09:23+00:00] http fail 2: HTTPError: HTTP Error 403: Forbidden
-[2026-11-30T04:09:24+00:00] http fail 1: HTTPError: HTTP Error 403: Forbidden
-[2026-11-30T04:09:24+00:00] http fail 2: HTTPError: HTTP Error 403: Forbidden
-[2026-11-30T04:09:25+00:00] http fail 1: HTTPError: HTTP Error 403: Forbidden
-[2026-11-30T04:09:26+00:00] http fail 2: HTTPError: HTTP Error 403: Forbidden
-[2026-11-30T04:09:27+00:00] skip PEPEUSDT: мало данных (m1=0 m5=0 ob=False)
-[2026-11-30T04:09:27+00:00] fetch done in 69.8s: ok=0 skipped=15
-[2026-11-30T04:09:27+00:00] pos=0 pending=0 bal=1000.00 day=0.00
+[2026-11-30T04:10:57+00:00] engine start (Gate.io), fetch budget 240s
+[2026-11-30T04:10:58+00:00] ob parse BTC_USDT: could not convert string to float: 's'
+[2026-11-30T04:10:58+00:00] skip BTC_USDT: мало данных (m1=120 m5=100 ob=False)
+[2026-11-30T04:11:00+00:00] ob parse ETH_USDT: could not convert string to float: 's'
+[2026-11-30T04:11:00+00:00] skip ETH_USDT: мало данных (m1=120 m5=100 ob=False)
+[2026-11-30T04:11:01+00:00] ob parse SOL_USDT: could not convert string to float: 's'
+[2026-11-30T04:11:01+00:00] skip SOL_USDT: мало данных (m1=120 m5=100 ob=False)
+[2026-11-30T04:11:02+00:00] ob parse XRP_USDT: could not convert string to float: 's'
+[2026-11-30T04:11:02+00:00] skip XRP_USDT: мало данных (m1=120 m5=100 ob=False)
+[2026-11-30T04:11:03+00:00] ob parse DOGE_USDT: could not convert string to float: 's'
+[2026-11-30T04:11:03+00:00] skip DOGE_USDT: мало данных (m1=120 m5=100 ob=False)
+[2026-11-30T04:11:04+00:00] ob parse SUI_USDT: could not convert string to float: 's'
+[2026-11-30T04:11:04+00:00] skip SUI_USDT: мало данных (m1=120 m5=100 ob=False)
+[2026-11-30T04:11:06+00:00] ob parse AVAX_USDT: could not convert string to float: 's'
+[2026-11-30T04:11:06+00:00] skip AVAX_USDT: мало данных (m1=120 m5=100 ob=False)
+[2026-11-30T04:11:07+00:00] ob parse LINK_USDT: could not convert string to float: 's'
+[2026-11-30T04:11:07+00:00] skip LINK_USDT: мало данных (m1=120 m5=100 ob=False)
+[2026-11-30T04:11:08+00:00] ob parse ADA_USDT: could not convert string to float: 's'
+[2026-11-30T04:11:08+00:00] skip ADA_USDT: мало данных (m1=120 m5=100 ob=False)
+[2026-11-30T04:11:09+00:00] ob parse BNB_USDT: could not convert string to float: 's'
+[2026-11-30T04:11:09+00:00] skip BNB_USDT: мало данных (m1=120 m5=100 ob=False)
+[2026-11-30T04:11:11+00:00] ob parse NEAR_USDT: could not convert string to float: 's'
+[2026-11-30T04:11:11+00:00] skip NEAR_USDT: мало данных (m1=120 m5=100 ob=False)
+[2026-11-30T04:11:12+00:00] ob parse APT_USDT: could not convert string to float: 's'
+[2026-11-30T04:11:12+00:00] skip APT_USDT: мало данных (m1=120 m5=100 ob=False)
+[2026-11-30T04:11:13+00:00] ob parse ARB_USDT: could not convert string to float: 's'
+[2026-11-30T04:11:13+00:00] skip ARB_USDT: мало данных (m1=120 m5=100 ob=False)
+[2026-11-30T04:11:14+00:00] ob parse OP_USDT: could not convert string to float: 's'
+[2026-11-30T04:11:14+00:00] skip OP_USDT: мало данных (m1=120 m5=100 ob=False)
+[2026-11-30T04:11:15+00:00] ob parse PEPE_USDT: could not convert string to float: 's'
+[2026-11-30T04:11:15+00:00] skip PEPE_USDT: мало данных (m1=120 m5=100 ob=False)
+[2026-11-30T04:11:15+00:00] fetch done in 18.2s: ok=0 skipped=15
+[2026-11-30T04:11:15+00:00] pos=0 pending=0 bal=1000.00 day=0.00
