@@ -12,11 +12,14 @@ SYMBOLS = ["BTCUSDT", "ETHUSDT", "SOLUSDT", "XRPUSDT", "DOGEUSDT", "SUIUSDT",
 RESULTS = os.path.join(HERE, "results")
 
 
-def http_json(url):
-    req = urllib.request.Request(url, headers={"User-Agent": "pseudo-opt-lab/1.0"})
-    with urllib.request.urlopen(req, timeout=20) as r:
-        d = json.loads(r.read().decode())
-    return d.get("result") if d.get("retCode") == 0 else None
+def http_json(url, timeout=8):
+    try:
+        req = urllib.request.Request(url, headers={"User-Agent": "pseudo-opt-lab/1.0"})
+        with urllib.request.urlopen(req, timeout=timeout) as r:
+            d = json.loads(r.read().decode())
+        return d.get("result") if d.get("retCode") == 0 else None
+    except Exception:
+        return None
 
 
 def probe(sym):
@@ -46,13 +49,18 @@ def probe(sym):
 
 
 def main():
+    t0 = time.time()
+    BUDGET = 120
     os.makedirs(RESULTS, exist_ok=True)
     out = {"ts": datetime.now(timezone.utc).isoformat(), "symbols": {}}
     for sym in SYMBOLS:
+        if time.time() - t0 > BUDGET:
+            break
         r = probe(sym)
         if r:
             out["symbols"][sym] = r
         time.sleep(0.15)
+    print(f"costs probe took {time.time()-t0:.1f}s")
     with open(os.path.join(RESULTS, "costs.json"), "w") as f:
         json.dump(out, f)
     print(f"costs: {len(out['symbols'])}/15 pairs")

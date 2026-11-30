@@ -33,7 +33,7 @@ BE_OFFSET = 0.0006           # +0.06% к входу
 TIME_STOP_MS = 20 * 60_000   # тайм-стоп 20 минут
 ENTRY_TIMEOUT_MS = 60_000    # гранулярность ожидания fill (отмена за 2 бара)
 MAKER, TAKER = 0.0002, 0.00055
-FETCH_BUDGET_S = 300         # жёсткий бюджет на сбор данных по всем парам
+FETCH_BUDGET_S = 240         # жёсткий бюджет на сбор данных по всем парам
 
 SYMBOLS = ["BTCUSDT", "ETHUSDT", "SOLUSDT", "XRPUSDT", "DOGEUSDT", "SUIUSDT",
            "AVAXUSDT", "LINKUSDT", "ADAUSDT", "BNBUSDT", "NEARUSDT", "APTUSDT",

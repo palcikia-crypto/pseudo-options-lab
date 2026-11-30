@@ -25,17 +25,26 @@ jobs:
         id: engine
         continue-on-error: true
         run: python worker.py
-      - name: Orderbook cost audit
-        continue-on-error: true
-        run: python costs.py
-      - name: Commit results
+      - name: Commit results (engine)
         if: always()
         run: |
           git config user.name "bot"
           git config user.email "bot@users.noreply.github.com"
           git add results/ || true
-          git diff --cached --quiet && echo "no changes" && exit 0
-          git commit -m "worker: $(date -u +%FT%TZ)"
+          git diff --cached --quiet && echo "no changes" || true
+          git diff --cached --quiet || git commit -m "worker: $(date -u +%FT%TZ)"
+          git pull --rebase origin main || true
+          git push || echo "push failed (will retry next cycle)"
+      - name: Orderbook cost audit
+        continue-on-error: true
+        run: timeout 140 python costs.py || echo "costs skipped"
+      - name: Commit results (costs)
+        if: always()
+        run: |
+          git config user.name "bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add results/ || true
+          git diff --cached --quiet || git commit -m "costs: $(date -u +%FT%TZ)"
           git pull --rebase origin main || true
           git push || echo "push failed (will retry next cycle)"
 
