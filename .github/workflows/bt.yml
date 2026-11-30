@@ -1,0 +1,35 @@
+name: bt
+on:
+  workflow_dispatch:
+  push:
+    paths: ["bt.py", ".github/workflows/bt.yml"]
+
+concurrency:
+  group: bt
+
+jobs:
+  backtest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 55
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Backtest all windows
+        run: python bt.py
+      - name: Commit report
+        if: always()
+        run: |
+          git config user.name "bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add results/bt_report.json results/BT_REPORT.md 2>/dev/null || true
+          git diff --cached --quiet && echo "no changes" && exit 0
+          git commit -m "bt: report $(date -u +%FT%TZ)"
+          for i in 1 2 3; do
+            git pull --rebase -X ours origin main || true
+            git push && break
+            sleep 5
+          done || echo "PUSH_FAILED"
