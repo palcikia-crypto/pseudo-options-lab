@@ -8,7 +8,6 @@ on:
 
 concurrency:
   group: worker
-  cancel-in-progress: true
 
 jobs:
   run:
@@ -22,11 +21,22 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
+      - name: Pace gate
+        id: pace
+        run: python pace_gate.py
       - name: Run engine
+        if: steps.pace.outputs.go == '1'
         run: python worker.py || echo "ENGINE_FAILED"
       - name: Cost audit
+        if: steps.pace.outputs.go == '1'
         run: timeout 120 python costs.py || echo "COSTS_FAILED"
+      - name: Chain next run
+        if: always() && steps.pace.outputs.go == '1'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python pace_dispatch.py
       - name: Commit results
+        if: always()
         run: |
           git config user.name "bot"
           git config user.email "bot@users.noreply.github.com"
@@ -40,8 +50,3 @@ jobs:
             git push && break
             sleep 3
           done || echo "PUSH_FAILED"
-      - name: Pace and chain next run
-        if: always()
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: python pace_chain.py
