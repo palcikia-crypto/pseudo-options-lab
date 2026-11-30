@@ -23,9 +23,6 @@ jobs:
           python-version: "3.11"
       - name: Run engine
         run: python worker.py || echo "ENGINE_FAILED"
-      - name: Probe APIs
-        if: always()
-        run: python probe.py || echo "PROBE_FAILED"
       - name: Cost audit
         run: timeout 120 python costs.py || echo "COSTS_FAILED"
       - name: Commit results
@@ -49,6 +46,7 @@ jobs:
       pages: write
       id-token: write
       contents: read
+      administration: write
     steps:
       - uses: actions/checkout@v4
         with:
