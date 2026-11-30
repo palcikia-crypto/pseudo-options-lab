@@ -1,0 +1,33 @@
+name: worker
+on:
+  schedule:
+    - cron: "*/5 * * * *"
+  push:
+    paths: ["worker.py", "worker.yml"]
+  workflow_dispatch:
+
+concurrency:
+  group: worker
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Run paper engine
+        run: python worker.py
+      - name: Commit results
+        run: |
+          git config user.name "bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add results/ || true
+          git diff --cached --quiet && echo "no changes" && exit 0
+          git commit -m "worker: $(date -u +%FT%TZ) bal=$(python -c "import json;print(json.load(open('results/state.json'))['balance'])" 2>/dev/null || echo n/a)"
+          git pushÿÿÿ
