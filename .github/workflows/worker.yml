@@ -26,13 +26,7 @@ jobs:
         run: python worker.py || echo "ENGINE_FAILED"
       - name: Cost audit
         run: timeout 120 python costs.py || echo "COSTS_FAILED"
-      - name: Pace and chain next run
-        if: always()
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: python pace_chain.py
       - name: Commit results
-        if: always()
         run: |
           git config user.name "bot"
           git config user.email "bot@users.noreply.github.com"
@@ -46,3 +40,8 @@ jobs:
             git push && break
             sleep 3
           done || echo "PUSH_FAILED"
+      - name: Pace and chain next run
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python pace_chain.py
