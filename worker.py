@@ -97,7 +97,8 @@ def _levels(arr):
     out = []
     for it in arr or []:
         if isinstance(it, dict):
-            out.append((float(it["p"]), float(it["a"])))
+            q = it.get("s", it.get("a", 0))
+            out.append((float(it["p"]), float(q)))
         else:
             out.append((float(it[0]), float(it[1])))
     return out

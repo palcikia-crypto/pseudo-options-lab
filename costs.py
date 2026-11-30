@@ -39,7 +39,7 @@ def probe(sym, mult):
             out = []
             for it in arr or []:
                 if isinstance(it, dict):
-                    out.append((float(it["p"]), float(it["a"])))
+                    out.append((float(it["p"]), float(it.get("s", it.get("a", 0)))))
                 else:
                     out.append((float(it[0]), float(it[1])))
             return out
