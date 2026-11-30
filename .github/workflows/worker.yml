@@ -1,7 +1,7 @@
 name: worker
 on:
   schedule:
-    - cron: "*/5 * * * *"
+    - cron: "7,37 * * * *"
   push:
     paths: [".github/workflows/worker.yml", "worker.py", "costs.py", "probe.py", "pace.py", "pace_chain.py", "results/loop.json"]
   workflow_dispatch:
