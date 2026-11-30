@@ -3,11 +3,11 @@
 
 Модель исполнения (paper):
 - Вход postOnly по best bid (long) / best ask (short): fill, только если 1m свеча
-  коснулась лимитной цены (мейкер при касании). Не fill за 1 закрытый бар — отмена.
+  коснулась лимитной цены (мейкер при касании). Нет fill за 2 закрытых бара — отмена.
 - Если в одной 1m свече касаются и SL, и TP — засчитываем SL (худший случай).
 - SL закрывается тейкером (0.055%), TP и безубыток — мейкером (0.02%).
 - Такт воркера 5 минут; сопровождение позиций идёт по 1m барам с прошлого прогона,
-  поэтому безубыток/тайм-стоЧ работают с гранулярностью 1 минута.
+  поэтому безубыток/тайм-стоп работают с гранулярностью 1 минута.
 """
 import json
 import os
@@ -29,9 +29,8 @@ R_MULT = 2.5                 # TP = 2.5 * SL
 BE_MULT = 1.2                # безубыток при профите >= 1.2 * SL_dist
 BE_OFFSET = 0.0006           # +0.06% к входу
 TIME_STOP_MS = 20 * 60_000   # тайм-стоп 20 минут
-ENTRY_TIMEOUT_MS = 60_000    # отмена не-fill лимитника
-MA
-KER, TAKER = 0.0002, 0.00055
+ENTRY_TIMEOUT_MS = 60_000    # гранулярность ожидания fill (отмена за 2 бара)
+MAKER, TAKER = 0.0002, 0.00055
 
 SYMBOLS = ["BTCUSDT", "ETHUSDT", "SOLUSDT", "XRPUSDT", "DOGEUSDT", "SUIUSDT",
            "AVAXUSDT", "LINKUSDT", "ADAUSDT", "BNBUSDT", "NEARUSDT", "APTUSDT",
@@ -85,7 +84,7 @@ def orderbook(symbol):
         return None
 
 
-# ---------------- инЊикаторы (чистый python, без зав𸁐симостей) ----------------
+# ---------------- индикаторы (чистый python, без зависимостей) ----------------
 
 def ema(vals, n):
     if len(vals) < n:
@@ -139,8 +138,8 @@ def bollinger(closes, n=20, mult=2.0):
 # ---------------- сигналы ----------------
 
 def candle_side(m1, m5_prev):
-    ""'long'/'short'/None по последней ЕЧАКРКТЗИ 1m свече. Стакад (OBI) проверрятся
-    Лотдельно по живому стакану в open_new()."""
+    """'long'/'short'/None по последней закрытой 1m свече. Стакан (OBI) проверяется
+    отдельно по живому стакану в open_new()."""
     if len(m1) < 40 or m5_prev["ema21"] is None:
         return None
     c = m1[-1]
@@ -154,8 +153,7 @@ def candle_side(m1, m5_prev):
     r = rsi(closes, 14)
     if r is None:
         return None
-    vsma = sma([x["v"] for x in m1
-], 20)
+    vsma = sma([x["v"] for x in m1], 20)
     if not vsma or c["v"] < 1.8 * vsma:
         return None
     if len(m1) < 6:
@@ -215,8 +213,7 @@ def close_position(p, px, why, s):
     s["balance"] += pnl
     s["realized_day"] += pnl
     append_line("trades.jsonl", json.dumps({
-        "t_clo
-se": datetime.now(timezone.utc).isoformat(),
+        "t_close": datetime.now(timezone.utc).isoformat(),
         "symbol": p["symbol"], "side": p["side"], "entry": p["entry"],
         "exit": px, "qty": p["qty"], "reason": why, "pnl": round(pnl, 4),
         "balance": round(s["balance"], 2), "be": p["be"] is not None,
@@ -239,12 +236,12 @@ def fill_pending(s, now_ms, per_sym):
                 filled = o["price"]
                 fill_t = b["t"]
                 break
-    if filled is None:
-        if now_ms - o["t"] >= 2 * ENTRY_TIMEOUT_MS:
-            log(f"cancel {o['symbol']} {o['side']} @ {o['price']} (нет fill за 1 бар)")
-        else:
-            keep.append(o)
-        continue
+        if filled is None:
+            if now_ms - o["t"] >= 2 * ENTRY_TIMEOUT_MS:
+                log(f"cancel {o['symbol']} {o['side']} @ {o['price']} (нет fill за 2 бара)")
+            else:
+                keep.append(o)
+            continue
         d = o["sl_dist"]
         sl = filled - d if o["side"] == "long" else filled + d
         tp = filled + R_MULT * d if o["side"] == "long" else filled - R_MULT * d
@@ -259,8 +256,7 @@ def fill_pending(s, now_ms, per_sym):
 
 
 def manage_positions(s, per_sym):
-    k
-eep = []
+    keep = []
     for p in s["positions"]:
         bars = [b for b in per_sym.get(p["symbol"], {}).get("m1", [])
                 if b["t"] > p["entry_t"]]
@@ -310,8 +306,7 @@ def open_new(s, now_ms, obs, per_sym):
         if not ob:
             continue
         if any(p["symbol"] == sym for p in s["positions"]) \
-                or any(o["symbol"] == sym for o in s["pe
-nding"]):
+                or any(o["symbol"] == sym for o in s["pending"]):
             continue
         if len(s["positions"]) >= MAX_POS:
             break
@@ -362,8 +357,7 @@ def main():
                 log(f"skip {sym}: мало данных")
                 continue
             # последняя свеча в выдаче Bybit может быть незакрытой — отрезаем её
-            m1_closed = m1[:-1] if now
-_ms - m1[-1]["t"] < 60_000 else m1
+            m1_closed = m1[:-1] if now_ms - m1[-1]["t"] < 60_000 else m1
             m5_closed = m5[:-1] if now_ms - m5[-1]["t"] < 300_000 and len(m5) > 21 else m5
             if len(m1_closed) < 40:
                 continue
@@ -388,11 +382,14 @@ _ms - m1[-1]["t"] < 60_000 else m1
         # (последняя цена), PnL реально попадает в баланс
         if s["realized_day"] <= -s["day_start_balance"] * MAX_DAILY_LOSS_PCT:
             log(f"DAILY STOP-OUT: day={s['realized_day']:.2f}, закрываем всё по рынку")
+            still_open = []
             for p in list(s["positions"]):
                 px = per_sym.get(p["symbol"], {}).get("m1", [{}])[-1].get("c")
                 if px:
                     close_position(p, px, "stopout", s)
-            s["positions"] = []
+                else:
+                    still_open.append(p)
+            s["positions"] = still_open
             s["pending"] = []
             s["paused_until"] = now_ms + 24 * 3600 * 1000
         else:
@@ -403,8 +400,7 @@ _ms - m1[-1]["t"] < 60_000 else m1
     append_line("equity.csv",
                 f"{datetime.now(timezone.utc).isoformat()},"
                 f"{s['balance']:.2f},{len(s['positions'])}|{len(s['pending'])}")
-    log(
-f"pos={len(s['positions'])} pending={len(s['pending'])} "
+    log(f"pos={len(s['positions'])} pending={len(s['pending'])} "
         f"bal={s['balance']:.2f} day={s['realized_day']:.2f}")
 
 
@@ -413,4 +409,4 @@ if __name__ == "__main__":
         main()
     except Exception:
         crash()
-        rais??
+        raise

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""Аудит издержеЪ: спред (б.п.), глубина top5 ($), дисбаланс по всем парам.
-Пишет results/costs.json — панель показывает это как «Цена вход.:"""
+"""Аудит издержек: спред (б.п.), глубина top5 ($), дисбаланс по всем парам.
+Пишет results/costs.json — панель показывает это как «Цена входа»."""
 import json, os, time, urllib.request
 from datetime import datetime, timezone
 
@@ -30,7 +30,7 @@ def probe(sym):
         spread_bps = (asks[0][0] - bids[0][0]) / mid * 1e4
         depth_bid = sum(p * q for p, q in bids)
         depth_ask = sum(p * q for p, q in asks)
-        # стоимость полного прохода top5 (в б.п. относительно mid) ~ проскальзывание taker-объёма
+        # стоимость прохода полным объёмом top5 (в б.п. от mid) ~ проскальзывание тейкера
         walk_bps = 0.0
         px = 0.0
         for p, q in asks:
