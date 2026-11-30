@@ -1,11 +1,15 @@
 #!/usr/bin/env python3
-"""PseudoOptions Lab — paper-движок ТЗ «псевдо-опционы» (фьючерсы Bybit, public REST, без ключей).
+"""PseudoOptions Lab — paper-движок ТЗ «псевдо-опционы» (бессрочные USDT-фьючерсы, public REST, без ключей).
+
+Биржа данных: Gate.io (api.gateio.ws). Причина: Bybit/Binance/OKX гео-блокируют
+IP раннеров GitHub Actions (403/451) — проверено матрицей probe.py. Логика ТЗ
+(импульсный скальпинг 1m/5m, псевдо-опционный «билет») не меняется.
 
 Модель исполнения (paper):
 - Вход postOnly по best bid (long) / best ask (short): fill, только если 1m свеча
   коснулась лимитной цены (мейкер при касании). Нет fill за 2 закрытых бара — отмена.
 - Если в одной 1m свече касаются и SL, и TP — засчитываем SL (худший случай).
-- SL закрывается тейкером (0.055%), TP и безубыток — мейкером (0.02%).
+- SL закрывается тейкером (0.05%), TP и безубыток — мейкером (0.02%).
 - Такт воркера 5 минут; сопровождение позиций идёт по 1m барам с прошлого прогона,
   поэтому безубыток/тайм-стоп работают с гранулярностью 1 минута.
 - Жёсткий бюджет времени на опрос (FETCH_BUDGET_S): при недоступности API движок
@@ -19,7 +23,7 @@ import urllib.request
 from datetime import datetime, timezone
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-BASE = "https://api.bybit.com"
+BASE = "https://api.gateio.ws/api/v4"
 ACCOUNT0 = 1000.0            # стартовый paper-баланс
 RISK_PCT = 0.01              # «билет» = 1% баланса на сделку
 MAX_POS = 4                  # максимум одновременных позиций
@@ -32,12 +36,12 @@ BE_MULT = 1.2                # безубыток при профите >= 1.2 *
 BE_OFFSET = 0.0006           # +0.06% к входу
 TIME_STOP_MS = 20 * 60_000   # тайм-стоп 20 минут
 ENTRY_TIMEOUT_MS = 60_000    # гранулярность ожидания fill (отмена за 2 бара)
-MAKER, TAKER = 0.0002, 0.00055
+MAKER, TAKER = 0.0002, 0.0005
 FETCH_BUDGET_S = 240         # жёсткий бюджет на сбор данных по всем парам
 
-SYMBOLS = ["BTCUSDT", "ETHUSDT", "SOLUSDT", "XRPUSDT", "DOGEUSDT", "SUIUSDT",
-           "AVAXUSDT", "LINKUSDT", "ADAUSDT", "BNBUSDT", "NEARUSDT", "APTUSDT",
-           "ARBUSDT", "OPUSDT", "PEPEUSDT"]
+SYMBOLS = ["BTC_USDT", "ETH_USDT", "SOL_USDT", "XRP_USDT", "DOGE_USDT", "SUI_USDT",
+           "AVAX_USDT", "LINK_USDT", "ADA_USDT", "BNB_USDT", "NEAR_USDT", "APT_USDT",
+           "ARB_USDT", "OP_USDT", "PEPE_USDT"]
 
 RESULTS = os.path.join(HERE, "results")
 LOG_LINES = []
@@ -61,13 +65,9 @@ def flush_engine_log():
 def http_json(url, retries=2, timeout=8):
     for i in range(retries):
         try:
-            req = urllib.request.Request(url, headers={"User-Agent": "pseudo-opt-lab/1.0"})
+            req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 pseudo-opt-lab/1.0"})
             with urllib.request.urlopen(req, timeout=timeout) as r:
-                data = json.loads(r.read().decode())
-            if data.get("retCode") == 0:
-                return data.get("result")
-            log(f"bybit retCode={data.get('retCode')} {data.get('retMsg')}")
-            return None  # код биржи не лечится повтором
+                return json.loads(r.read().decode())
         except Exception as e:
             log(f"http fail {i+1}: {type(e).__name__}: {e}")
             time.sleep(0.5 * (i + 1))
@@ -75,24 +75,32 @@ def http_json(url, retries=2, timeout=8):
 
 
 def klines(symbol, interval, limit):
-    res = http_json(f"{BASE}/v5/market/kline?category=linear&symbol={symbol}"
+    """Gate.io v4 futures candlesticks: t в секундах, объём берём как оборот sum (USDT)."""
+    res = http_json(f"{BASE}/futures/usdt/candlesticks?contract={symbol}"
                     f"&interval={interval}&limit={limit}")
-    if not res or not res.get("list"):
+    if not res or not isinstance(res, list) or not res:
         return []
     out = []
-    for r in reversed(res["list"]):  # от свежих к старым -> хронологический порядок
-        out.append({"t": int(r[0]), "o": float(r[1]), "h": float(r[2]),
-                    "l": float(r[3]), "c": float(r[4]), "v": float(r[5])})
+    for r in res:
+        try:
+            out.append({"t": int(r["t"]) * 1000, "o": float(r["o"]), "h": float(r["h"]),
+                        "l": float(r["l"]), "c": float(r["c"]),
+                        "v": float(r.get("sum") or r.get("v") or 0)})
+        except Exception:
+            continue
+    out.sort(key=lambda x: x["t"])  # хронологический порядок
     return out
 
 
 def orderbook(symbol):
-    res = http_json(f"{BASE}/v5/market/orderbook?category=linear&symbol={symbol}&limit=5")
-    if not res:
+    res = http_json(f"{BASE}/futures/usdt/order_book?contract={symbol}&limit=5&settle=usdt")
+    if not res or not isinstance(res, dict):
         return None
     try:
-        bids = [(float(p), float(q)) for p, q in res["b"]]
-        asks = [(float(p), float(q)) for p, q in res["a"]]
+        bids = [(float(p), float(q)) for p, q in res["bids"]]
+        asks = [(float(p), float(q)) for p, q in res["asks"]]
+        if not bids or not asks:
+            return None
         return {"bid": bids[0][0], "ask": asks[0][0],
                 "bid_v": sum(q for _, q in bids), "ask_v": sum(q for _, q in asks)}
     except Exception as e:
@@ -354,7 +362,7 @@ def open_new(s, now_ms, obs, per_sym):
 
 def main():
     t0 = time.time()
-    log(f"engine start, fetch budget {FETCH_BUDGET_S}s")
+    log(f"engine start (Gate.io), fetch budget {FETCH_BUDGET_S}s")
     s = load_state()
     now_ms = int(time.time() * 1000)
     today = datetime.now(timezone.utc).strftime("%Y-%m-%d")
@@ -373,14 +381,14 @@ def main():
             if time.time() - t0 > FETCH_BUDGET_S:
                 log(f"fetch budget exceeded — пропускаем оставшиеся пары (обработано {len(per_sym)}/{len(SYMBOLS)})")
                 break
-            m1 = klines(sym, "1", 120)
-            m5 = klines(sym, "5", 100)
+            m1 = klines(sym, "1m", 120)
+            m5 = klines(sym, "5m", 100)
             ob = orderbook(sym)
             if len(m1) < 40 or len(m5) < 22 or not ob:
                 skipped += 1
                 log(f"skip {sym}: мало данных (m1={len(m1)} m5={len(m5)} ob={bool(ob)})")
                 continue
-            # последняя свеча в выдаче Bybit может быть незакрытой — отрезаем её
+            # последняя свеча может быть незакрытой — отрезаем её
             m1_closed = m1[:-1] if now_ms - m1[-1]["t"] < 60_000 else m1
             m5_closed = m5[:-1] if now_ms - m5[-1]["t"] < 300_000 and len(m5) > 21 else m5
             if len(m1_closed) < 40:

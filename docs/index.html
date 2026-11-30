@@ -59,7 +59,7 @@ details summary{cursor:pointer;color:var(--acc);font-size:12.5px}
 <div class="card"><h2>Кривая капитала &#183; paper, старт $1000</h2><canvas id="chart"></canvas></div>
 <div class="grid2">
   <div class="card"><h2>Позиции и ордера</h2><div id="pos"></div></div>
-  <div class="card"><h2>Цена входа &#183; живой Bybit</h2><div id="costs"></div></div>
+  <div class="card"><h2>Цена входа &#183; живой Gate.io</h2><div id="costs"></div></div>
 </div>
 <div class="card"><h2>Журнал сделок</h2><div id="trades"></div></div>
 <div class="foot" id="rules"></div>
@@ -117,7 +117,7 @@ function renderCosts(costs){
   const keys=Object.keys(syms);
   if(!keys.length){document.getElementById("costs").innerHTML='<div class="mut">Аудит стакана ещё не выполнен — появится после первого прогона.</div>';return;}
   const cell=v=>v<3?'<span class="okb">'+fmt(v,1)+'</span>':v<6?'<span class="warnb">'+fmt(v,1)+'</span>':'<span class="badb">'+fmt(v,1)+'</span>';
-  document.getElementById("costs").innerHTML='<div class="note">Комиссии: вход maker 2 б.п., стоп и тейк taker 5.5 б.п. Спред 3 б.п. и меньше — postOnly-вход окупается. Глубина — сколько стоит пройти топ-5 стакана.</div>'+
+  document.getElementById("costs").innerHTML='<div class="note">Комиссии: вход maker 2 б.п., стоп и тейк taker 5 б.п. Спред 3 б.п. и меньше — postOnly-вход окупается. Глубина — сколько стоит пройти топ-5 стакана.</div>'+
     '<table><tr><th>Пара</th><th class="num">Спред, б.п.</th><th class="num">Пробой top5, б.п.</th><th class="num">Глубина bid/ask</th><th class="num">Дисбаланс</th></tr>'+
     keys.map(k=>{const s=syms[k];return '<tr><td>'+esc(k)+"</td>"+
       '<td class="num">'+cell(s.spread_bps)+"</td>"+
@@ -165,10 +165,10 @@ function drawChart(eq){
 function renderRules(){
   document.getElementById("rules").innerHTML=
   '<details><summary>Стратегия и правила — что делает бот</summary><div style="margin-top:10px">'+
-  "<b>Логика:</b> механика «опционного билета» на бессрочных фьючерсах Bybit. Риск сделки = 1% капитала ($10 на $1000), цель 2.5× риска. Чтобы быть в плюсе, достаточно угадывать 35–40% входов.<br><br>"+
+  "<b>Логика:</b> механика «опционного билета» на бессрочных фьючерсах Gate.io (USDT-свопы). Риск сделки = 1% капитала ($10 на $1000), цель 2.5× риска. Чтобы быть в плюсе, достаточно угадывать 35–40% входов.<br><br>"+
   "<b>Вход LONG:</b> тренд 5m выше EMA21 + пробой верхней полосы Боллинджера (20,2) или максимума 5 свечей + объём 1.8× среднего + RSI 55–78 + перевес покупок в стакане 1.2×. <b>SHORT</b> — зеркально.<br>"+
   "<b>Защита:</b> стоп 1.5×ATR (0.15–0.60% от входа), тейк 2.5× стопа, безубыток при +1.2× стопа, тайм-стоп 20 минут, максимум 4 позиции, стоп-аут дня −4% — пауза до 00:00 UTC.<br><br>"+
-  "<b>Данные:</b> публичный REST Bybit, воркер GitHub Actions каждые 5 минут, результаты — в папке results/ репозитория."+
+  "<b>Данные:</b> публичный REST Gate.io (Bybit блокирует IP раннеров GitHub — проверено матрицей probe.py), воркер GitHub Actions каждые 5 минут, результаты — в папке results/ репозитория."+
   "</div></details>";
 }
 let lastOk=0;
