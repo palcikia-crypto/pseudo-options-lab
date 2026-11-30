@@ -3,12 +3,12 @@ on:
   schedule:
     - cron: "*/5 * * * *"
   push:
-    paths: [".github/workflows/worker.yml", "worker.py", "costs.py", "probe.py", "results/loop.json"]
+    paths: [".github/workflows/worker.yml", "worker.py", "costs.py", "probe.py", "pace.py", "results/loop.json"]
   workflow_dispatch:
 
 concurrency:
   group: worker
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 jobs:
   run:
@@ -40,26 +40,7 @@ jobs:
       - name: Pace and chain next run
         if: always()
         run: |
-          python3 - <<'PY'
-          import json, time
-          wait = 0.0
-          try:
-              s = json.load(open("results/state.json"))
-              wait = 300.0 - (time.time() * 1000 - s.get("last_run_ms", 0)) / 1000.0
-          except Exception:
-              pass
-          wait = max(0.0, min(wait, 240.0))
-          print(f"pacing: sleep {wait:.0f}s to keep 5-min cadence")
-          time.sleep(wait)
-          try:
-              loop = json.load(open("results/loop.json"))
-          except Exception:
-              loop = {}
-          if not loop.get("enabled", True):
-              print("LOOP_DISABLED - chain stops here (cron still as backup)")
-          PY
-          LOOP_ON=$(python3 -c "import json;print(json.load(open('results/loop.json')).get('enabled', True))" 2>/dev/null || echo true)
-          if [ "$LOOP_ON" = "True" ] || [ "$LOOP_ON" = "true" ]; then
+          if python pace.py; then
             echo "dispatching next run..."
             curl -sS -o /dev/null -w "dispatch http %{http_code}\n" -X POST \
               -H "Accept: application/vnd.github+json" \
