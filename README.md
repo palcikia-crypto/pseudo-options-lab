@@ -1,9 +1,13 @@
 # ⚔️ PseudoOptions Lab
 
-Paper-движок ТЗ **«псевдо-опционы»**: импульсный скальпинг на бессрочных USDT-фьючерсах Bybit по 1m/5m, 15 пар, без API-ключей (только публичный REST). Деньги не задействованы — исполнение имитируется.
+Paper-движок ТЗ **«псевдо-опционы»**: импульсный скальпинг на бессрочных USDT-фьючерсах по 1m/5m, 15 пар, без API-ключей (только публичный REST). Деньги не задействованы — исполнение имитируется.
+
+**Биржа данных: Gate.io** (api.gateio.ws, USDT-свопы). Причина: Bybit, Binance и OKX гео-блокируют IP раннеров GitHub Actions (403/451) — проверено матрицей `probe.py` (`results/probe.json`). Логика ТЗ не меняется, тикеры те же монеты.
 
 ## Панель
-**https://palcikia-crypto.github.io/pseudo-options-lab/** (после включения Pages: Settings → Pages → Deploy from branch → main → /docs).
+**https://palcikia-crypto.github.io/pseudo-options-lab/**
+
+Включение один раз: Settings → Pages → Build and deployment → Source: **GitHub Actions**. После этого job `deploy` публикует панель автоматически, данные она подтягивает из `results/` репозитория.
 
 ## Правила (по ТЗ)
 | Параметр | Значение |
@@ -23,18 +27,18 @@ Paper-движок ТЗ **«псевдо-опционы»**: импульсны�
 | Дневной стоп | −4% от баланса на начало дня → пауза до 00:00 UTC |
 
 ## Модель paper-исполнения
-- Вход — postOnly по best bid/ask: fill только при касании цены 1m-свечой, иначе отмена.
+- Вход — postOnly по best bid/ask: fill только при касании цены 1m-свечой, иначе отмена за 2 бара.
 - SL и TP в одной свече → засчитывается SL (худший случай).
-- SL — тенкер 0.055%, TP/безубыток — мейкер 0.02%.
+- SL — тейкер 0.05%, TP/безубыток — мейкер 0.02%.
 
 ## Запуск
-Воркер GitHub Actions: каждые 5 минут (`worker.yml`), стейт в `results/` коммитится каждый прогон. Крыши → `results/crash.log`.
+Воркер GitHub Actions: каждые 5 минут (`.github/workflows/worker.yml`), стейт в `results/` коммитится каждый прогон. Любое падение → `results/crash.log` + `results/engine.log` прямо в репо.
 
-## 
-Файлы
+## Файлы
 - `worker.py` — весь движок: данные, индикаторы, сигналы, риск, исполнение.
-- `worker.yml` — воркфлоу (`.github/workflows/worker.yml`).
-- `docs/index.html` — панель.
+- `costs.py` — аудит издержек: спред, глубина top5 в $, проскальзывание, OBI (`results/costs.json`).
+- `probe.py` — матрица доступности биржевых API с раннеров (`results/probe.json`).
+- `docs/index.html` — веб-панель (KPI, эквити, позиции, издержки, журнал сделок).
 
 ## ⚠️ Реал
-Ранний выход в реал (VPS + ключи Bybit Trade-only) — только после gold-проверки paper-результатов, по правилам scalp-lab: shadow → gold → внедрение??
+Ранний выход в реал (VPS + ключи биржи Trade-only) — только после gold-проверки paper-результатов, по правилам scalp-lab: shadow → gold → внедрение.
