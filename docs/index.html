@@ -3,125 +3,168 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PseudoOptions Lab — панель</title>
+<title>PseudoOptions Lab — Terminal</title>
 <style>
-:root{--bg:#0d1117;--card:#161b22;--bord:#21262d;--tx:#e6edf3;--mut:#8b949e;--grn:#3fb950;--red:#f85149;--acc:#58a6ff}
+:root{--bg:#0a0e14;--card:#111722;--card2:#0d131d;--bord:#1d2735;--tx:#e8eef6;--mut:#7d8da1;--grn:#2fd57c;--red:#ff5c6c;--acc:#4d9fff;--gold:#e8b64c}
 *{box-sizing:border-box;margin:0;padding:0}
-body{background:var(--bg);color:var(--tx);font:14px/1.5 -apple-system,'Segoe UI',Roboto,sans-serif;padding:20px;max-width:1080px;margin:0 auto}
-h1{font-size:20px;margin-bottom:2px}
-.sub{color:var(--mut);font-size:12px;margin-bottom:16px}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:16px}
-.kpi{background:var(--card);border:1px solid var(--bord);border-radius:10px;padding:12px 14px}
-.kpi .l{color:var(--mut);font-size:11px;text-transform:uppercase;letter-spacing:.5px}
-.kpi .v{font-size:22px;font-weight:600;margin-top:2px}
-.up{color:var(--grn)}.dn{color:var(--red)}
-.card{background:var(--card);border:1px solid var(--bord);border-radius:10px;padding:14px 16px;margin-bottom:16px}
-.card h2{font-size:14px;color:var(--mut);text-transform:uppercase;letter-spacing:.5px;margin-bottom:10px}
-table{width:100%;border-collapse:collapse;font-size:13px}
-th{color:var(--mut);text-align:left;font-weight:500;padding:4px 8px;border-bottom:1px solid var(--bord)}
-td{padding:5px 8px;border-bottom:1px solid var(--bord)}
+body{background:var(--bg);color:var(--tx);font:14px/1.55 -apple-system,'Segoe UI',Roboto,sans-serif;min-height:100vh}
+.wrap{max-width:1180px;margin:0 auto;padding:0 18px 40px}
+header{display:flex;align-items:center;gap:14px;padding:20px 0 16px;border-bottom:1px solid var(--bord);margin-bottom:20px;flex-wrap:wrap}
+.logo{width:38px;height:38px;border-radius:10px;background:linear-gradient(135deg,#4d9fff,#7b5cff);display:flex;align-items:center;justify-content:center;font-size:20px}
+h1{font-size:17px;letter-spacing:1.2px;font-weight:700}
+h1 span{color:var(--mut);font-weight:400;letter-spacing:.5px}
+.badge{display:inline-flex;align-items:center;gap:6px;font-size:11px;padding:3px 10px;border-radius:20px;border:1px solid var(--bord);color:var(--mut);margin-left:auto}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--grn);animation:pulse 2s infinite}
+.dot.off{background:var(--red);animation:none}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+h2{font-size:11px;color:var(--mut);text-transform:uppercase;letter-spacing:1.5px;margin-bottom:12px;display:flex;align-items:center;gap:8px}
+h2::after{content:'';flex:1;height:1px;background:var(--bord)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin-bottom:20px}
+.kpi{background:var(--card);border:1px solid var(--bord);border-radius:12px;padding:14px 16px}
+.kpi .l{color:var(--mut);font-size:10.5px;text-transform:uppercase;letter-spacing:.8px;display:flex;justify-content:space-between}
+.kpi .v{font-size:21px;font-weight:700;margin-top:4px;font-variant-numeric:tabular-nums}
+.kpi .h{font-size:10.5px;color:var(--mut);margin-top:2px}
+.up{color:var(--grn)}.dn{color:var(--red)}.gold{color:var(--gold)}
+.card{background:var(--card);border:1px solid var(--bord);border-radius:12px;padding:16px 18px;margin-bottom:16px}
+canvas{width:100%;height:240px;display:block}
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+th{color:var(--mut);text-align:left;font-weight:500;font-size:11px;text-transform:uppercase;letter-spacing:.5px;padding:6px 8px;border-bottom:1px solid var(--bord)}
+th.num,td.num{text-align:right;font-variant-numeric:tabular-nums}
+td{padding:6px 8px;border-bottom:1px solid var(--bord)}
 tr:last-child td{border-bottom:none}
-.num{text-align:right;font-variant-numeric:tabular-nums}
-canvas{width:100%;height:220px;display:block}
-.pill{display:inline-block;padding:1px 8px;border-radius:10px;font-size:11px;font-weight:600}
-.pill.long{background:rgba(63,185,80,.15);color:var(--grn)}
-.pill.short{background:rgba(248,81,73,.15);color:var(--red)}
-.err{background:rgba(248,81,73,.1);border:1px solid var(--red);border-radius:10px;padding:12px;color:var(--red)}
+tr:hover td{background:rgba(77,159,255,.04)}
+.pill{display:inline-block;padding:1px 9px;border-radius:10px;font-size:10.5px;font-weight:700;letter-spacing:.3px}
+.pill.long{background:rgba(47,213,124,.13);color:var(--grn)}
+.pill.short{background:rgba(255,92,108,.13);color:var(--red)}
+.okb{color:var(--grn)}.warnb{color:var(--gold)}.badb{color:var(--red)}
 .mut{color:var(--mut)}small{color:var(--mut)}
-#status{font-size:12px;color:var(--mut);margin-bottom:12px}
+.err{background:rgba(255,92,108,.08);border:1px solid rgba(255,92,108,.4);border-radius:12px;padding:14px;color:var(--red);margin-bottom:16px}
+.foot{color:var(--mut);font-size:11.5px;line-height:1.7;margin-top:24px;border-top:1px solid var(--bord);padding-top:14px}
+.foot b{color:var(--tx)}
+details summary{cursor:pointer;color:var(--acc);font-size:12.5px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:800px){.grid2{grid-template-columns:1fr}}
 </style>
-</
-head>
+</head>
 <body>
-<h1>⚔️ PseudoOptions Lab</h1>
-<div class="sub">Paper-движок «псевдо-опционов»: импульсный скальпинг 1m/5m на фьючерсах Bybit (публичные данные, без ключей). Билет = 1% баланса, R:R = 2.5, SL = 1.5×ATR(0.15–0.60%), безубыток при +1.2R, тайм-стоп 20 мин, стоп-аут −4%/день.</div>
-<div id="status">загрузка…</div>
+<div class="wrap">
+<header>
+  <div class="logo">📈</div>
+  <h1>PSEUDO OPTIONS LAB <span>· paper terminal</span></h1>
+  <div class="badge" id="live"><span class="dot"></span> подключение…</div>
+</header>
+
 <div id="err"></div>
-<div class="grid" id="kpis"></div>
-<div class="card"><h2>Эквити (paper, $1000 старт)</h2><canvas id="chart" width="1000" height="220"></canvas></div>
-<div class="card"><h2>Открытые позиции и ордера</h2><div id="pos"></div></div>
-<div class="card"><h2>Последние сделки</h2><div id="trades"></div></div>
-<div id="foot" class="sub"></div>
+
+<div class="kpis" id="kpis"></div>
+
+<div class="card"><h2>Кривая капитала · paper, старт $1000</h2><canvas id="chart"></canvas></div>
+
+<div class="grid2">
+  <div class="card"><h2>Позиции и ордера</h2><div id="pos"></div></div>
+  <div class="card"><h2>Цена входа · аудит стаканов (live Bybit)</h2><div id="costs"></div></div>
+</div>
+
+<div class="card"><h2>Журнал сделоЪ</h2><div id="trades"></div></div>
+
+<div class="foot" id="rules"></div></div>
 
 <script>
 const RAW='https://raw.githubusercontent.com/palcikia-crypto/pseudo-options-lab/main/results/';
-const esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
-async function get(f){const r=await fetch(RAW+f+'?cb='+Date.now());if(!r.ok)throw new Error(f+': '+r.status);return r.text()}
+const esc=s>String(s??'').replace(/[&<>]/g,c=>({'&&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+const fmt=(n,d=2)>Number(n).toLocaleString('ru-RU',{minimumFractionDigits:d,maximumFractionDigits:d});
+const sign=n>(n>=0?'+':'−')+fmt(Math.abs(n));
+async function get(f){const r=await fetch(RAW+f+'?cb='+Date.now());if(!r.ok)throw new Error(f);return r.text()}
+const WHY={sl:'стоп-лосс',tp:'тейк-профит',time:'тайм-стоп 20м',stopout:'стоп-аут дня'};
+
+function kpi(l,v,h,cls=''){return `<div class="kpi"><div class="l"><span>${l}</span></div><div class="v ${cls}">${v}</div>${h?`<div class="h">${h}</div>`:''}</div>`}
 
 function renderKPI(st,trades){
   const n=trades.length;
-  const wins=trades.filter(t=>t.pnl>0).length;
-  const wr=n?100*wins/n:0;
-  const tot=n?trades.reduce((a,t)=>a+t.pnl,0):0;
+  const pnls=trades.map(t=>t.pnl);
+  const wins=pnls.filter(p=>p>0), losses=pnls.filter(p=>p<=0);
+  const wr=n?100*wins.length/n:0;
+  const tot=pnls.reduce((a,b)=>a+b,0);
+  const gp=wins.reduce((a,b)=>a+b,0), gl=Math.abs(losses.reduce((a,b)=>a+b,0));
+  const pf=gl>0?gp/gl:(gp>0?Infinity:0);
   const day=st.realized_day||0;
-  const tkr=t=>(({"sl":"SL","tp":"TP","time":"тайм-стоп","stopout":"стоп-аут"})[t]||t);
-  const k=(l,v,cls='')=>`<div class="kpi"><div class="l">${l}</div><div class="v ${cls}">${v}</div></div>`;
+  let peak=1000,dd=0,eq=1000;
+  for(const p of pnls){eq+=p;peak=Math.max(peak,eq);dd=Math.max(dd,(peak-eq)/peak*100)}
+  const paused=st.paused_until>Date.now();
   document.getElementById('kpis').innerHTML=
-    k('Баланс','$'+st.balance.toFixed(2))+
-    k('PnL дня', (day>=0?'+':'')+'$'+day.toFixed(2), day>=0?'up':'dn')+
-    k('PnL всего', (tot>=0?'+':'')+'$'+tot.toFixed(2), tot>=0?'up':'dn')+
-    k('Winrate', wr.toFixed(1)+'%')+
-    k('Сделок', n)+
-    k('Статус', st.paused_until>Date.now()?'⏸ стоп-аут':'▾ т
-оргует');
+    kpi('Капитал','$'+fmt(st.balance),'старт $1000')+
+    kpi('PnL сегоднщ',sign(day),'сбрю с 00:00 UTC',day>=0?'up':'dn')+
+    kpi('PnL всего',sign(tot),`за ${n} сдел.`,tot>=0?'up':'dn')+
+    kpi('Winrate',fmt(wr,1)+'%','при R:R 2.5 безубыток от ~35%',wr>=40?'up':'gold')+
+    kpi('Profit factor',isFinite(pf)?fmt(pf,2):'∞','прибыль / убыток',pf>=1.3?'up':(pf>=1?'gold':'dn'))+
+    kpi('Макс. просадка',fmt(dd,1)+'%','от пика капитала')+
+    kpi('Слоты',`${st.positions.length}/4`,`${st.pending.length} ордер(ов) в стакане`)+
+    kpi('Режим',paused?'⏸ стоп-аут':'▾ активен',paused:'до 00:00 UTC');
 }
 
 function renderPos(st){
-  const rows=[...st.positions.map(p=>({...p,kind:'позиция'})),
-              ...st.pending.map(p=>({...p,kind:'ордер postOnly',entry:p.price,sl:p.price-p.sl_dist,tp:p.price+2.5*p.sl_dist,side:p.side}))];
-  if(!rows.length){document.getElementById('pos').innerHTML='<span class="mut">Позиций нет — ждём импульсные сигналы.</span>';return}
-  document.getElementById('pos').innerHTML='<table><tr><th>Пара</th><th>Тип</th><th>Напр.</th><th class="num">Вход</th><th class="num">SL</th><th class="num">TP</th><th class="num">Qty</th><th>В безубытке</th></tr>'+
-    rows.map(p=>`<tr><td>${esc(p.symbol)}</td><td class="mut">${p.kind}</td><td><span class="pill ${p.side}">${p.side==='long'?'LONG':'SHORT'}</span></td>`+
-      `<td class="num">${p.entry}</td><td class="num num">${(+p.sl).toPrecision(5)}</td><td class="num">${(+p.tp).toPrecision(5)}</td><td class="num">${p.qty}</td>`+
-      `<td>${p.be?'✅':'—'}</td></tr>`).join('')+'</table>';
+  const pos=st.positions||[],pen=st.pending||[];
+  if(!pos.length&&!pen.length){document.getElementById('pos').innerHTML='<div class="mut">Нет отъпиющих позиций — двигтель ждят импульс импульdiv>';return}
+  const row=p=>`<tr><td><b>${esc(p.symbol)}</b></td><td><span class="pill ${p.side}">${p.side==='long'?'LONG ►':'SHORT ▱'}</span></td><td class="num">${fmt(p.entry,p.entry>100?1:4)}</td><td class="num dn">${fmt(p.sl,p.sl>100?1:4)}</td><td class="num up">${fmt(p.tp,p.tp>100?1:4)}</td><td class="num">${fmt(p.qty,3)}</td><td>${p.be?'<span class="okb">· х/rg</span>':'<span class="mut">—</span>'}</td></tr>`;
+  document.getElementById('pos').innerHTML='<table><tr><th>Пара</th><th>Ставка</th><th class="num">Вход</th><th class="num">Стоп</th><th class="num">Цель</th><th class="num">Объум</th><th>Защита</th></tr>'+
+    pos.map(p=>row(p)).join('')+
+    pen.map(p=>`<tr class="mut"><td>${esc(p.symbol)}</td><td><span class="pill ${p.side}">${p.side==='long'?'LONG':'SHORT'}</span> ордер</td><td class="num">${fmt(p.price,p.price>100?1:4)}</td><td class="num">—</td><td class="num">—</td><td class="num">${fmt(p.qty,3)}</td><td><span class="mut">ждѓд каасания</span></td></tr>`).join('')+
+    '</table>';
+}
+
+function renderCosts(costs){
+  const syms=costs?costs.symbols||{}:{};
+  const keys=Object.keys(syms);
+  if(!keys.length){document.getElementById('costs').innerHTML='<div class="mut">Аудит стакасов ещу не выполня˵сь — появится после первого прогона.</div>';return}
+  const cell=v>>v<3?'<span class="okb">'+fmt(v,1)+'</span>':v<6?'<span class="warnb">'+fmt(v,1)+'</span>':'<span class="badb">'+fmt(v,1)+'</span>';
+  document.getElementById('costs').innerHTML=
+    '<div class="mut" style="margin-bottom:8px;font-size:11.5px">Колечествия: спред стоп maker 2 б.п., стоп такер taker 5.5 б.п. Спред 3 б.п. и меньше → postOnly-вход окупается. Глубина — сколько – стоить в top5 стакана.</div>'+
+    '<table><tr><th>Пара</th><th class="num">Спред, б.п.</th><th class="num">Профод top5, б.п.</th><th class="num">Гїикость bid/ask</th><th class="num">Баланс стакана</th></tr>'+
+    keys.map(k=>{const s=syms[k];return `<tr><td>${esc(k)}</td><td class="num">${cell(s.spread_bps)}</td><td class="num">${fmt(s.walk5_bps,1)}</td><td class="num mut">$${(s.depth_bid_usd/1000).toFixed(1)}k / $${(s.depth_ask_usd/1000).toFixed(1)}k</td><td class="num">${fmt(s.obi,2)}</td></tr>`}).join('')+
+    '</table>';
 }
 
 function renderTrades(trades){
-  if(!trades.length){document.getElementById('trades').innerHTML='<span class="mut">Сделок пока нет. Это нормально: сигналы редкие (ATR≥0.12% + объём ≥1.8× + пробой BB/хая + OBI).</span>';return}
-  const last=trades.slice(-30).reverse();
-  document.getElementById('trades').innerHTML='<table><tr><th>Закрыта</th><th>Пара</th><th>Напр.</th><th>Причина</th><th class="num">PnL</th><th class="num">Баланс</th><th class="num">RSI</th><th class="num">ATR%</th><th class="num">Объсм×</th></tr>'+
-    last.map(t=>`<tr><td class="mut">${esc((t.t_close||'').slice(5,16))}</td><td>${esc(t.symbol)}</td><td><span class="pill ${t.side}">${t.side==='long'?'L':'S'}</span></td>`+
-      `<td>${esc(({"sl":"SL","tp":"TP","time":"тайм-стоп","stopout":"стоп-аут"})[t.reason]||t.reason)}${t.be?' ⟂б/у':''}</td>`+
-      `
-<td class="num ${t.pnl>=0?'up':'dn'}">${t.pnl>=0?'+':''}${t.pnl}</td><td class="num">${t.balance}</td>`+
-      `<td class="num mut">${t.rsi??'—'}</td><td class="num mut">${t.atr_pct??'—'}</td><td class="num mut">${t.vol_mult??'—'}</td></tr>`).join('')+'</table>';
+  if(!trades.length){document.getElementById('trades').innerHTML='<div class="mut">Сделок: нен — импуль индикаторат послик сигналов может Нулм данных. Если настюпающих сигналов нет — работа им правила, Нулм `݂۰arameters` вариатор спреда.</div>';return}
+  const last=trades.slice(-40).reverse();
+  document.getElementById('trades').innerHTML='<table><tr><th>Вапайт (UTC)</th><th>Пара</th><th>Ставоы</th><th>Быход</th><th class="num">PnL</th><th class="num">Капитал</th><th class="num">RSI</th><th class="num">ATR%</th><th class="num">Объялмм</th></tr>'+
+    last.map(t=>`<tr><td class="mut">${esc((t.t_close||'').slice(5,16))}</td><td><b>${esc(t.symbol)}</b></td>`
+      `<td><span class="pill ${t.side}">${t.side==='long'?'L ▪':'S ▫'}</span> ${WHY[t.reason]||esc(t.reason)}${t.be?' <span class="okb">· х/rg</span>:''}</td>`+
+      `<td class="num">${fmt(t.exit,t.exit>100?1:4)}</td>`+
+      `<td class="num ${t.pnl>=0?'up':'dn'}"><b>${sign(t.pnl)}</b></td><td class="num">${fmt(t.balance)}</td>`+
+      `<td class="num mut">${t.rsi??'—'}</td><td class="num mut">${t.atr_pct??'—'}</td><td class="num mut">${t.vol_mult??'—'}</td></tr>`).join('')+
+    '</table>';
 }
 
-function drawChart(equity){
+function drawChart(eq){
   const cv=document.getElementById('chart'),ctx=cv.getContext('2d');
-  cv.width=cv.offsetWidth*devicePixelRatio;cv.height=220*devicePixelRatio;
-  ctx.scale(devicePixelRatio,devicePixelRatio);
-  const W=cv.width/devicePixelRatio,H=220;
-  const vals=equity.map(e=>e.b);
-  if(vals.length<2){ctx.fillStyle='#8b949e';ctx.fillText('Мало точек — ждфм первых прогонов',20,40);return}
-  const mn=Math.min(...vals,1000),mx=Math.max(...vals,1000),pad=(mx-mn)*0.1||10;
+  const dpr=devicePixelRatio||1;
+  cv.width=cv.offsetWidth*dpr;cv.height=240*dpr;
+  ctx.scale(dpr,dpr);
+  const W=cv.offsetWidth,H=240,P=8;
+  const vals=eq.map(e=>e.b);
+  if(vals.length<2){ctx.fillStyle='#7d8da1';ctx.font='13px sans-serif';ctx.fillText('Ждѓд первый прогон воркера – обычно 1-3 минуты после пуша',24,60);return}
+  const mn=Math.min(...vals,1000),mx=Math.max(...vals,1000),pad=(mx-mn)*0.12||20;
   const lo=mn-pad,hi=mx+pad;
-  const X=i=>i/(vals.length-1)*(W-20)+10, Y=v=>H-10-(v-lo)/(hi-lo)*(H-20);
-  ctx.strokeStyle='#21262d';ctx.beginPath();ctx.moveTo(10,Y(1000));ctx.lineTo(W-10,Y(1000));ctx.stroke();
-  ctx.strokeStyle=vals[vals.length-1]>=1000?'#3fb950':'#f85149';ctx.lineWidth=2;ctx.beginPath();
-  equity.forEach((e,i)=>i?ctx.lineTo(X(i),Y(e.b)):ctx.moveTo(X(0),Y(e.b)));ctx.stroke();
-  ctx.fillStyle='#8b949e';ctx.font='11px sans-serif';
-  ctx.fillText('$'+mx.toFixed(0),10,12);ctx.fillText('$'+lo.toFixed(0),10,H-2);
+  const X=i=>P+i/(vals.length-1)*(W-2*P), Y=v=>H-16-(v-lo)/(hi-lo)*(H-28);
+  ctx.strokeStyle='#1d2735';ctx.fillStyle='#7d8da1';ctx.font='10.5px sans-serif';
+  for(let i=0;i<=3;i++){const v=lo+(hi-lo)*i/3;ctx.beginPath();ctx.moveTo(P,Y(v));ctx.lineTo(W-P,Y(v));ctx.stroke();ctx.fillText('$'+fmt(v,0),4,Y(v)-3)}
+  ctx.strokeStyle='rgba(232,182,76,.5)';ctx.setLineDash([4,4]);ctx.beginPath();ctx.moveTo(P,Y(1000));ctx.lineTo(W-P,Y(1000));ctx.stroke();ctx.setLineDash([]);
+  const g=ctx.createLinearGradient(0,0,0,H);
+  const up=vals[vals.length-1]>=1000;
+  g.addColorStop(0,up?'rgba(47,213,124,.25)':'rgba(255,92,108,.25)');g.addColorStop(1,'rgba(0,0,0,0)');
+  ctx.beginPath();ctx.moveTo(X(0),Y(vals[0]));
+  vals.forEach((v,i)=>ctx.lineTo(X(i),Y(v)));
+  ctx.lineTo(X(vals.length-1),H-16);ctx.lineTo(X(0),H-16);ctx.closePath();ctx.fillStyle=g;ctx.fill();
+  ctx.strokeStyle=up?'#2fd57c':'#ff5c6c';ctx.lineWidth=2;ctx.beginPath();
+  vals.forEach((v,i)=>i?ctx.lineTo(X(i),Y(v)):ctx.moveTo(X(0),Y(v)));ctx.stroke();
+  ctx.fillStyle=up?'#2fd57c':'#ff5c6c';ctx.beginPath();ctx.arc(X(vals.length-1),Y(vals[vals.length-1]),4,0,7);ctx.fill();
 }
 
-async function main(){
-  try{
-    const [stTxt,trTxt,eqTxt]=await Promise.all([get('state.json'),get('trades.jsonl'),get('equity.csv')]);
-    const st=JSON.parse(stTxt);
-    const trades=trTxt.trim()?trTxt.trim().split('\n').map(l=>{try{return JSON.parse(l)}catch(e){return null}}).filter(Boolean):[];
-    const equity=eqTxt.trim().split('\n').slice(1)
-      .map(l=>{const p=l.split(',');return {t:p[0],b:parseFloat(p[1])}}).filter(e=>isFinite(e.b));
-    renderKPI(st,trades);renderPos(st);renderTrades(trades);drawChart(equity);
-    document.getElementById('status').textContent='Обновлено: '+new Date().toLocaleTimeString('ru-RU')+
-      ' · последний про
-гон воркера: '+(equity.length?new Date(equity[equity.length-1].t).toLocaleString('ru-RU'):'—');
-    document.getElementById('foot').textContent='Такт воркера 5 мин (GitHub Actions). Сделки имитируются: вход postOnly при касании цены, SL тейкер 0.055%, TP/б/у мейкер 0.02%. Реальные деньги не задействованы.';
-  }catch(e){
-    document.getElementById('err').innerHTML=`<div class="err">Не удалось загрузить results/: ${esc(e.message)}. Если репо свежее — дождись первого прогона воркера (Actions → worker → Run workflow).</div>`;
-  }
-}
-main();
-setInterval(main,120000);
+function renderRules(){
+  document.getElementById('rules').innerHTML=
+  '<details><summary>Правила стратегий — что делает бот</summary><div style="margin-top:10px">'+
+  '<b>Зачита:</b> бетйет стоплост (1% капитала), цель 2.5Ýской и безубыток при +1.2¿стопа, папа до 00:00 UTC ≔4% сброситей — зрезпой откопения ⓴0 позиций. <br break><br>');
 </script>
 </body>
-</html??
+</html>
