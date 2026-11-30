@@ -8,6 +8,8 @@
 - SL закрывается тейкером (0.055%), TP и безубыток — мейкером (0.02%).
 - Такт воркера 5 минут; сопровождение позиций идёт по 1m барам с прошлого прогона,
   поэтому безубыток/тайм-стоп работают с гранулярностью 1 минута.
+- Жёсткий бюджет времени на опрос (FETCH_BUDGET_S): при недоступности API движок
+  не виснет, а завершается и сохраняет state.json.
 """
 import json
 import os
@@ -31,30 +33,44 @@ BE_OFFSET = 0.0006           # +0.06% к входу
 TIME_STOP_MS = 20 * 60_000   # тайм-стоп 20 минут
 ENTRY_TIMEOUT_MS = 60_000    # гранулярность ожидания fill (отмена за 2 бара)
 MAKER, TAKER = 0.0002, 0.00055
+FETCH_BUDGET_S = 300         # жёсткий бюджет на сбор данных по всем парам
 
 SYMBOLS = ["BTCUSDT", "ETHUSDT", "SOLUSDT", "XRPUSDT", "DOGEUSDT", "SUIUSDT",
            "AVAXUSDT", "LINKUSDT", "ADAUSDT", "BNBUSDT", "NEARUSDT", "APTUSDT",
            "ARBUSDT", "OPUSDT", "PEPEUSDT"]
 
 RESULTS = os.path.join(HERE, "results")
+LOG_LINES = []
 
 
 def log(msg):
-    print(f"[{datetime.now(timezone.utc).isoformat(timespec='seconds')}] {msg}", flush=True)
+    line = f"[{datetime.now(timezone.utc).isoformat(timespec='seconds')}] {msg}"
+    LOG_LINES.append(line)
+    print(line, flush=True)
 
 
-def http_json(url, retries=3):
+def flush_engine_log():
+    try:
+        os.makedirs(RESULTS, exist_ok=True)
+        with open(os.path.join(RESULTS, "engine.log"), "w") as f:
+            f.write("\n".join(LOG_LINES) + "\n")
+    except Exception:
+        pass
+
+
+def http_json(url, retries=2, timeout=8):
     for i in range(retries):
         try:
             req = urllib.request.Request(url, headers={"User-Agent": "pseudo-opt-lab/1.0"})
-            with urllib.request.urlopen(req, timeout=20) as r:
+            with urllib.request.urlopen(req, timeout=timeout) as r:
                 data = json.loads(r.read().decode())
             if data.get("retCode") == 0:
                 return data.get("result")
             log(f"bybit retCode={data.get('retCode')} {data.get('retMsg')}")
+            return None  # код биржи не лечится повтором
         except Exception as e:
-            log(f"http fail {i+1}: {e}")
-        time.sleep(1.0 + i)
+            log(f"http fail {i+1}: {type(e).__name__}: {e}")
+            time.sleep(0.5 * (i + 1))
     return None
 
 
@@ -199,6 +215,7 @@ def append_line(fname, text):
 def crash():
     append_line("crash.log",
                 datetime.now(timezone.utc).isoformat() + "\n" + traceback.format_exc())
+    flush_engine_log()
 
 
 def close_position(p, px, why, s):
@@ -336,6 +353,8 @@ def open_new(s, now_ms, obs, per_sym):
 # ---------------- главный цикл ----------------
 
 def main():
+    t0 = time.time()
+    log(f"engine start, fetch budget {FETCH_BUDGET_S}s")
     s = load_state()
     now_ms = int(time.time() * 1000)
     today = datetime.now(timezone.utc).strftime("%Y-%m-%d")
@@ -349,17 +368,23 @@ def main():
         log("paused (daily stop-out до 00:00 UTC)")
     else:
         per_sym, obs = {}, {}
+        skipped = 0
         for sym in SYMBOLS:
+            if time.time() - t0 > FETCH_BUDGET_S:
+                log(f"fetch budget exceeded — пропускаем оставшиеся пары (обработано {len(per_sym)}/{len(SYMBOLS)})")
+                break
             m1 = klines(sym, "1", 120)
             m5 = klines(sym, "5", 100)
             ob = orderbook(sym)
             if len(m1) < 40 or len(m5) < 22 or not ob:
-                log(f"skip {sym}: мало данных")
+                skipped += 1
+                log(f"skip {sym}: мало данных (m1={len(m1)} m5={len(m5)} ob={bool(ob)})")
                 continue
             # последняя свеча в выдаче Bybit может быть незакрытой — отрезаем её
             m1_closed = m1[:-1] if now_ms - m1[-1]["t"] < 60_000 else m1
             m5_closed = m5[:-1] if now_ms - m5[-1]["t"] < 300_000 and len(m5) > 21 else m5
             if len(m1_closed) < 40:
+                skipped += 1
                 continue
             m5_prev = {"c": m5_closed[-1]["c"],
                        "ema21": ema([x["c"] for x in m5_closed], 21)}
@@ -374,6 +399,7 @@ def main():
                 "vol_mult": round(m1_closed[-1]["v"] / vsma, 2) if vsma else None}
             obs[sym] = {"bid": ob["bid"], "ask": ob["ask"],
                         "bid_v": ob["bid_v"], "ask_v": ob["ask_v"]}
+        log(f"fetch done in {time.time()-t0:.1f}s: ok={len(per_sym)} skipped={skipped}")
 
         fill_pending(s, now_ms, per_sym)
         manage_positions(s, per_sym)
@@ -402,6 +428,7 @@ def main():
                 f"{s['balance']:.2f},{len(s['positions'])}|{len(s['pending'])}")
     log(f"pos={len(s['positions'])} pending={len(s['pending'])} "
         f"bal={s['balance']:.2f} day={s['realized_day']:.2f}")
+    flush_engine_log()
 
 
 if __name__ == "__main__":

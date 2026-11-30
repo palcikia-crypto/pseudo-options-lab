@@ -21,9 +21,6 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
-      - name: Probe Bybit API
-        run: |
-          curl -sS -m 10 "https://api.bybit.com/v5/market/time" || echo "BYBIT_UNREACHABLE"
       - name: Run paper engine
         id: engine
         continue-on-error: true
@@ -39,7 +36,8 @@ jobs:
           git add results/ || true
           git diff --cached --quiet && echo "no changes" && exit 0
           git commit -m "worker: $(date -u +%FT%TZ)"
-          git push
+          git pull --rebase origin main || true
+          git push || echo "push failed (will retry next cycle)"
 
   deploy:
     if: always() && (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && needs.run.result != 'cancelled'
