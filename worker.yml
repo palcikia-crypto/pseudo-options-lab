@@ -8,12 +8,12 @@ on:
 
 concurrency:
   group: worker
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 jobs:
   run:
     runs-on: ubuntu-latest
-    timeout-minutes: 8
+    timeout-minutes: 10
     permissions:
       contents: write
     steps:
@@ -21,50 +21,18 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
-      - name: Run paper engine
-        id: engine
-        continue-on-error: true
-        run: python worker.py
-      - name: Commit results (engine)
-        if: always()
+      - name: Run engine
+        run: python worker.py || echo "ENGINE_FAILED"
+      - name: Cost audit
+        run: timeout 120 python costs.py || echo "COSTS_FAILED"
+      - name: Commit results
         run: |
           git config user.name "bot"
           git config user.email "bot@users.noreply.github.com"
-          git add results/ || true
-          git diff --cached --quiet && echo "no changes" || true
-          git diff --cached --quiet || git commit -m "worker: $(date -u +%FT%TZ)"
+          mkdir -p results
+          echo "meta: $(date -u +%FT%TZ) run=$GITHUB_RUN_NUMBER event=$GITHUB_EVENT_NAME sha=$GITHUB_SHA" > results/meta.txt
+          git add results/
+          git diff --cached --quiet && echo "no changes" && exit 0
+          git commit -m "worker: $(date -u +%FT%TZ)"
           git pull --rebase origin main || true
-          git push || echo "push failed (will retry next cycle)"
-      - name: Orderbook cost audit
-        continue-on-error: true
-        run: timeout 140 python costs.py || echo "costs skipped"
-      - name: Commit results (costs)
-        if: always()
-        run: |
-          git config user.name "bot"
-          git config user.email "bot@users.noreply.github.com"
-          git add results/ || true
-          git diff --cached --quiet || git commit -m "costs: $(date -u +%FT%TZ)"
-          git pull --rebase origin main || true
-          git push || echo "push failed (will retry next cycle)"
-
-  deploy:
-    if: always() && (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && needs.run.result != 'cancelled'
-    runs-on: ubuntu-latest
-    needs: run
-    timeout-minutes: 5
-    permissions:
-      pages: write
-      id-token: write
-      contents: read
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          ref: main
-      - uses: actions/configure-pages@v5
-        with:
-          enablement: true
-      - uses: actions/upload-pages-artifact@v3
-        with:
-          path: docs
-      - uses: actions/deploy-pages@v4
+          git push || echo "PUSH_FAILED"
