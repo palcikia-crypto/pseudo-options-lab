@@ -92,13 +92,24 @@ def klines(symbol, interval, limit):
     return out
 
 
+def _levels(arr):
+    """Уровни стакана Gate.io: список объектов {"p":..,"a":..} (или пар)."""
+    out = []
+    for it in arr or []:
+        if isinstance(it, dict):
+            out.append((float(it["p"]), float(it["a"])))
+        else:
+            out.append((float(it[0]), float(it[1])))
+    return out
+
+
 def orderbook(symbol):
     res = http_json(f"{BASE}/futures/usdt/order_book?contract={symbol}&limit=5&settle=usdt")
     if not res or not isinstance(res, dict):
         return None
     try:
-        bids = [(float(p), float(q)) for p, q in res["bids"]]
-        asks = [(float(p), float(q)) for p, q in res["asks"]]
+        bids = _levels(res.get("bids"))
+        asks = _levels(res.get("asks"))
         if not bids or not asks:
             return None
         return {"bid": bids[0][0], "ask": asks[0][0],

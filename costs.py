@@ -35,8 +35,16 @@ def probe(sym, mult):
     if not res:
         return None
     try:
-        bids = [(float(p), float(q)) for p, q in res["bids"]]
-        asks = [(float(p), float(q)) for p, q in res["asks"]]
+        def lv(arr):
+            out = []
+            for it in arr or []:
+                if isinstance(it, dict):
+                    out.append((float(it["p"]), float(it["a"])))
+                else:
+                    out.append((float(it[0]), float(it[1])))
+            return out
+        bids = lv(res.get("bids"))
+        asks = lv(res.get("asks"))
         if not bids or not asks:
             return None
         mid = (bids[0][0] + asks[0][0]) / 2
