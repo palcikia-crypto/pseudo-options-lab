@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PseudoOptions Lab â Ð¿Ð°Ð½ÐµÐ»Ñ</title>
+<title>PseudoOptions Lab — панель</title>
 <style>
 :root{--bg:#0d1117;--card:#161b22;--bord:#21262d;--tx:#e6edf3;--mut:#8b949e;--grn:#3fb950;--red:#f85149;--acc:#58a6ff}
 *{box-sizing:border-box;margin:0;padding:0}
@@ -30,16 +30,17 @@ canvas{width:100%;height:220px;display:block}
 .mut{color:var(--mut)}small{color:var(--mut)}
 #status{font-size:12px;color:var(--mut);margin-bottom:12px}
 </style>
-</head>
+</
+head>
 <body>
-<h1>âï¸ PseudoOptions Lab</h1>
-<div class="sub">Paper-Ð´Ð²Ð¸Ð¶Ð¾Ðº Â«Ð¿ÑÐµÐ²Ð´Ð¾-Ð¾Ð¿ÑÐ¸Ð¾Ð½Ð¾Ð²Â»: Ð¸Ð¼Ð¿ÑÐ»ÑÑÐ½ÑÐ¹ ÑÐºÐ°Ð»ÑÐ¿Ð¸Ð½Ð³ 1m/5m Ð½Ð° ÑÑÑÑÐµÑÑÐ°Ñ Bybit (Ð¿ÑÐ±Ð»Ð¸ÑÐ½ÑÐµ Ð´Ð°Ð½Ð½ÑÐµ, Ð±ÐµÐ· ÐºÐ»ÑÑÐµÐ¹). ÐÐ¸Ð»ÐµÑ = 1% Ð±Ð°Ð»Ð°Ð½ÑÐ°, R:R = 2.5, SL = 1.5ÃATR(0.15â0.60%), Ð±ÐµÐ·ÑÐ±ÑÑÐ¾Ðº Ð¿ÑÐ¸ +1.2R, ÑÐ°Ð¹Ð¼-ÑÑÐ¾Ð¿ 20 Ð¼Ð¸Ð½, ÑÑÐ¾Ð¿-Ð°ÑÑ â4%/Ð´ÐµÐ½Ñ.</div>
-<div id="status">Ð·Ð°Ð³ÑÑÐ·ÐºÐ°â¦</div>
+<h1>⚔️ PseudoOptions Lab</h1>
+<div class="sub">Paper-движок «псевдо-опционов»: импульсный скальпинг 1m/5m на фьючерсах Bybit (публичные данные, без ключей). Билет = 1% баланса, R:R = 2.5, SL = 1.5×ATR(0.15–0.60%), безубыток при +1.2R, тайм-стоп 20 мин, стоп-аут −4%/день.</div>
+<div id="status">загрузка…</div>
 <div id="err"></div>
 <div class="grid" id="kpis"></div>
-<div class="card"><h2>Ð­ÐºÐ²Ð¸ÑÐ¸ (paper, $1000 ÑÑÐ°ÑÑ)</h2><canvas id="chart" width="1000" height="220"></canvas></div>
-<div class="card"><h2>ÐÑÐºÑÑÑÑÐµ Ð¿Ð¾Ð·Ð¸ÑÐ¸Ð¸ Ð¸ Ð¾ÑÐ´ÐµÑÐ°</h2><div id="pos"></div></div>
-<div class="card"><h2>ÐÐ¾ÑÐ»ÐµÐ´Ð½Ð¸Ðµ ÑÐ´ÐµÐ»ÐºÐ¸</h2><div id="trades"></div></div>
+<div class="card"><h2>Эквити (paper, $1000 старт)</h2><canvas id="chart" width="1000" height="220"></canvas></div>
+<div class="card"><h2>Открытые позиции и ордера</h2><div id="pos"></div></div>
+<div class="card"><h2>Последние сделки</h2><div id="trades"></div></div>
 <div id="foot" class="sub"></div>
 
 <script>
@@ -53,35 +54,37 @@ function renderKPI(st,trades){
   const wr=n?100*wins/n:0;
   const tot=n?trades.reduce((a,t)=>a+t.pnl,0):0;
   const day=st.realized_day||0;
-  const tkr=t=>(({"sl":"SL","tp":"TP","time":"ÑÐ°Ð¹Ð¼-ÑÑÐ¾Ð¿","stopout":"ÑÑÐ¾Ð¿-Ð°ÑÑ"})[t]||t);
+  const tkr=t=>(({"sl":"SL","tp":"TP","time":"тайм-стоп","stopout":"стоп-аут"})[t]||t);
   const k=(l,v,cls='')=>`<div class="kpi"><div class="l">${l}</div><div class="v ${cls}">${v}</div></div>`;
   document.getElementById('kpis').innerHTML=
-    k('ÐÐ°Ð»Ð°Ð½Ñ','$'+st.balance.toFixed(2))+
-    k('PnL Ð´Ð½Ñ', (day>=0?'+':'')+'$'+day.toFixed(2), day>=0?'up':'dn')+
-    k('PnL Ð²ÑÐµÐ³Ð¾', (tot>=0?'+':'')+'$'+tot.toFixed(2), tot>=0?'up':'dn')+
+    k('Баланс','$'+st.balance.toFixed(2))+
+    k('PnL дня', (day>=0?'+':'')+'$'+day.toFixed(2), day>=0?'up':'dn')+
+    k('PnL всего', (tot>=0?'+':'')+'$'+tot.toFixed(2), tot>=0?'up':'dn')+
     k('Winrate', wr.toFixed(1)+'%')+
-    k('Ð¡Ð´ÐµÐ»Ð¾Ðº', n)+
-    k('Ð¡ÑÐ°ÑÑÑ', st.paused_until>Date.now()?'â¸ ÑÑÐ¾Ð¿-Ð°ÑÑ':'â¾ ÑÐ¾ÑÐ³ÑÐµÑ');
+    k('Сделок', n)+
+    k('Статус', st.paused_until>Date.now()?'⏸ стоп-аут':'▾ т
+оргует');
 }
 
 function renderPos(st){
-  const rows=[...st.positions.map(p=>({...p,kind:'Ð¿Ð¾Ð·Ð¸ÑÐ¸Ñ'})),
-              ...st.pending.map(p=>({...p,kind:'Ð¾ÑÐ´ÐµÑ postOnly',entry:p.price,sl:p.price-p.sl_dist,tp:p.price+2.5*p.sl_dist,side:p.side}))];
-  if(!rows.length){document.getElementById('pos').innerHTML='<span class="mut">ÐÐ¾Ð·Ð¸ÑÐ¸Ð¹ Ð½ÐµÑ â Ð¶Ð´ÑÐ¼ Ð¸Ð¼Ð¿ÑÐ»ÑÑÐ½ÑÐµ ÑÐ¸Ð³Ð½Ð°Ð»Ñ.</span>';return}
-  document.getElementById('pos').innerHTML='<table><tr><th>ÐÐ°ÑÐ°</th><th>Ð¢Ð¸Ð¿</th><th>ÐÐ°Ð¿Ñ.</th><th class="num">ÐÑÐ¾Ð´</th><th class="num">SL</th><th class="num">TP</th><th class="num">Qty</th><th>Ð Ð±ÐµÐ·ÑÐ±ÑÑÐºÐµ</th></tr>'+
+  const rows=[...st.positions.map(p=>({...p,kind:'позиция'})),
+              ...st.pending.map(p=>({...p,kind:'ордер postOnly',entry:p.price,sl:p.price-p.sl_dist,tp:p.price+2.5*p.sl_dist,side:p.side}))];
+  if(!rows.length){document.getElementById('pos').innerHTML='<span class="mut">Позиций нет — ждём импульсные сигналы.</span>';return}
+  document.getElementById('pos').innerHTML='<table><tr><th>Пара</th><th>Тип</th><th>Напр.</th><th class="num">Вход</th><th class="num">SL</th><th class="num">TP</th><th class="num">Qty</th><th>В безубытке</th></tr>'+
     rows.map(p=>`<tr><td>${esc(p.symbol)}</td><td class="mut">${p.kind}</td><td><span class="pill ${p.side}">${p.side==='long'?'LONG':'SHORT'}</span></td>`+
       `<td class="num">${p.entry}</td><td class="num num">${(+p.sl).toPrecision(5)}</td><td class="num">${(+p.tp).toPrecision(5)}</td><td class="num">${p.qty}</td>`+
-      `<td>${p.be?'â':'â'}</td></tr>`).join('')+'</table>';
+      `<td>${p.be?'✅':'—'}</td></tr>`).join('')+'</table>';
 }
 
 function renderTrades(trades){
-  if(!trades.length){document.getElementById('trades').innerHTML='<span class="mut">Ð¡Ð´ÐµÐ»Ð¾Ðº Ð¿Ð¾ÐºÐ° Ð½ÐµÑ. Ð­ÑÐ¾ Ð½Ð¾ÑÐ¼Ð°Ð»ÑÐ½Ð¾: ÑÐ¸Ð³Ð½Ð°Ð»Ñ ÑÐµÐ´ÐºÐ¸Ðµ (ATRâ¥0.12% + Ð¾Ð±ÑÑÐ¼ â¥1.8Ã + Ð¿ÑÐ¾Ð±Ð¾Ð¹ BB/ÑÐ°Ñ + OBI).</span>';return}
+  if(!trades.length){document.getElementById('trades').innerHTML='<span class="mut">Сделок пока нет. Это нормально: сигналы редкие (ATR≥0.12% + объём ≥1.8× + пробой BB/хая + OBI).</span>';return}
   const last=trades.slice(-30).reverse();
-  document.getElementById('trades').innerHTML='<table><tr><th>ÐÐ°ÐºÑÑÑÐ°</th><th>ÐÐ°ÑÐ°</th><th>ÐÐ°Ð¿Ñ.</th><th>ÐÑÐ¸ÑÐ¸Ð½Ð°</th><th class="num">PnL</th><th class="num">ÐÐ°Ð»Ð°Ð½Ñ</th><th class="num">RSI</th><th class="num">ATR%</th><th class="num">ÐÐ±ÑÑÐ¼Ã</th></tr>'+
+  document.getElementById('trades').innerHTML='<table><tr><th>Закрыта</th><th>Пара</th><th>Напр.</th><th>Причина</th><th class="num">PnL</th><th class="num">Баланс</th><th class="num">RSI</th><th class="num">ATR%</th><th class="num">Объсм×</th></tr>'+
     last.map(t=>`<tr><td class="mut">${esc((t.t_close||'').slice(5,16))}</td><td>${esc(t.symbol)}</td><td><span class="pill ${t.side}">${t.side==='long'?'L':'S'}</span></td>`+
-      `<td>${esc(({"sl":"SL","tp":"TP","time":"ÑÐ°Ð¹Ð¼-ÑÑÐ¾Ð¿","stopout":"ÑÑÐ¾Ð¿-Ð°ÑÑ"})[t.reason]||t.reason)}${t.be?' âÐ±/Ñ':''}</td>`+
-      `<td class="num ${t.pnl>=0?'up':'dn'}">${t.pnl>=0?'+':''}${t.pnl}</td><td class="num">${t.balance}</td>`+
-      `<td class="num mut">${t.rsi??'â'}</td><td class="num mut">${t.atr_pct??'â'}</td><td class="num mut">${t.vol_mult??'â'}</td></tr>`).join('')+'</table>';
+      `<td>${esc(({"sl":"SL","tp":"TP","time":"тайм-стоп","stopout":"стоп-аут"})[t.reason]||t.reason)}${t.be?' ⟂б/у':''}</td>`+
+      `
+<td class="num ${t.pnl>=0?'up':'dn'}">${t.pnl>=0?'+':''}${t.pnl}</td><td class="num">${t.balance}</td>`+
+      `<td class="num mut">${t.rsi??'—'}</td><td class="num mut">${t.atr_pct??'—'}</td><td class="num mut">${t.vol_mult??'—'}</td></tr>`).join('')+'</table>';
 }
 
 function drawChart(equity){
@@ -90,7 +93,7 @@ function drawChart(equity){
   ctx.scale(devicePixelRatio,devicePixelRatio);
   const W=cv.width/devicePixelRatio,H=220;
   const vals=equity.map(e=>e.b);
-  if(vals.length<2){ctx.fillStyle='#8b949e';ctx.fillText('ÐÐ°Ð»Ð¾ ÑÐ¾ÑÐµÐº â Ð¶Ð´ÑÐ¼ Ð¿ÐµÑÐ²ÑÑ Ð¿ÑÐ¾Ð³Ð¾Ð½Ð¾Ð²',20,40);return}
+  if(vals.length<2){ctx.fillStyle='#8b949e';ctx.fillText('Мало точек — ждфм первых прогонов',20,40);return}
   const mn=Math.min(...vals,1000),mx=Math.max(...vals,1000),pad=(mx-mn)*0.1||10;
   const lo=mn-pad,hi=mx+pad;
   const X=i=>i/(vals.length-1)*(W-20)+10, Y=v=>H-10-(v-lo)/(hi-lo)*(H-20);
@@ -109,15 +112,16 @@ async function main(){
     const equity=eqTxt.trim().split('\n').slice(1)
       .map(l=>{const p=l.split(',');return {t:p[0],b:parseFloat(p[1])}}).filter(e=>isFinite(e.b));
     renderKPI(st,trades);renderPos(st);renderTrades(trades);drawChart(equity);
-    document.getElementById('status').textContent='ÐÐ±Ð½Ð¾Ð²Ð»ÐµÐ½Ð¾: '+new Date().toLocaleTimeString('ru-RU')+
-      ' Â· Ð¿Ð¾ÑÐ»ÐµÐ´Ð½Ð¸Ð¹ Ð¿ÑÐ¾Ð³Ð¾Ð½ Ð²Ð¾ÑÐºÐµÑÐ°: '+(equity.length?new Date(equity[equity.length-1].t).toLocaleString('ru-RU'):'â');
-    document.getElementById('foot').textContent='Ð¢Ð°ÐºÑ Ð²Ð¾ÑÐºÐµÑÐ° 5 Ð¼Ð¸Ð½ (GitHub Actions). Ð¡Ð´ÐµÐ»ÐºÐ¸ Ð¸Ð¼Ð¸ÑÐ¸ÑÑÑÑÑÑ: Ð²ÑÐ¾Ð´ postOnly Ð¿ÑÐ¸ ÐºÐ°ÑÐ°Ð½Ð¸Ð¸ ÑÐµÐ½Ñ, SL ÑÐµÐ¹ÐºÐµÑ 0.055%, TP/Ð±/Ñ Ð¼ÐµÐ¹ÐºÐµÑ 0.02%. Ð ÐµÐ°Ð»ÑÐ½ÑÐµ Ð´ÐµÐ½ÑÐ³Ð¸ Ð½Ðµ Ð·Ð°Ð´ÐµÐ¹ÑÑÐ²Ð¾Ð²Ð°Ð½Ñ.';
+    document.getElementById('status').textContent='Обновлено: '+new Date().toLocaleTimeString('ru-RU')+
+      ' · последний про
+гон воркера: '+(equity.length?new Date(equity[equity.length-1].t).toLocaleString('ru-RU'):'—');
+    document.getElementById('foot').textContent='Такт воркера 5 мин (GitHub Actions). Сделки имитируются: вход postOnly при касании цены, SL тейкер 0.055%, TP/б/у мейкер 0.02%. Реальные деньги не задействованы.';
   }catch(e){
-    document.getElementById('err').innerHTML=`<div class="err">ÐÐµ ÑÐ´Ð°Ð»Ð¾ÑÑ Ð·Ð°Ð³ÑÑÐ·Ð¸ÑÑ results/: ${esc(e.message)}. ÐÑÐ»Ð¸ ÑÐµÐ¿Ð¾ ÑÐ²ÐµÐ¶ÐµÐµ â Ð´Ð¾Ð¶Ð´Ð¸ÑÑ Ð¿ÐµÑÐ²Ð¾Ð³Ð¾ Ð¿ÑÐ¾Ð³Ð¾Ð½Ð° Ð²Ð¾ÑÐºÐµÑÐ° (Actions â worker â Run workflow).</div>`;
+    document.getElementById('err').innerHTML=`<div class="err">Не удалось загрузить results/: ${esc(e.message)}. Если репо свежее — дождись первого прогона воркера (Actions → worker → Run workflow).</div>`;
   }
 }
 main();
 setInterval(main,120000);
 </script>
 </body>
-</htmlÿÿÿ
+</html??

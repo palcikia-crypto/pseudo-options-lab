@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
-"""PseudoOptions Lab â paper-Ð´Ð²Ð¸Ð¶Ð¾Ðº Ð¢Ð Â«Ð¿ÑÐµÐ²Ð´Ð¾-Ð¾Ð¿ÑÐ¸Ð¾Ð½ÑÂ» (ÑÑÑÑÐµÑÑÑ Bybit, public REST, Ð±ÐµÐ· ÐºÐ»ÑÑÐµÐ¹).
+"""PseudoOptions Lab — paper-движок ТЗ «псевдо-опционы» (фьючерсы Bybit, public REST, без ключей).
 
-ÐÐ¾Ð´ÐµÐ»Ñ Ð¸ÑÐ¿Ð¾Ð»Ð½ÐµÐ½Ð¸Ñ (paper):
-- ÐÑÐ¾Ð´ postOnly Ð¿Ð¾ best bid (long) / best ask (short): fill, ÑÐ¾Ð»ÑÐºÐ¾ ÐµÑÐ»Ð¸ 1m ÑÐ²ÐµÑÐ°
-  ÐºÐ¾ÑÐ½ÑÐ»Ð°ÑÑ Ð»Ð¸Ð¼Ð¸ÑÐ½Ð¾Ð¹ ÑÐµÐ½Ñ (Ð¼ÐµÐ¹ÐºÐµÑ Ð¿ÑÐ¸ ÐºÐ°ÑÐ°Ð½Ð¸Ð¸). ÐÐµ fill Ð·Ð° 1 Ð·Ð°ÐºÑÑÑÑÐ¹ Ð±Ð°Ñ â Ð¾ÑÐ¼ÐµÐ½Ð°.
-- ÐÑÐ»Ð¸ Ð² Ð¾Ð´Ð½Ð¾Ð¹ 1m ÑÐ²ÐµÑÐµ ÐºÐ°ÑÐ°ÑÑÑÑ Ð¸ SL, Ð¸ TP â Ð·Ð°ÑÑÐ¸ÑÑÐ²Ð°ÐµÐ¼ SL (ÑÑÐ´ÑÐ¸Ð¹ ÑÐ»ÑÑÐ°Ð¹).
-- SL Ð·Ð°ÐºÑÑÐ²Ð°ÐµÑÑÑ ÑÐµÐ¹ÐºÐµÑÐ¾Ð¼ (0.055%), TP Ð¸ Ð±ÐµÐ·ÑÐ±ÑÑÐ¾Ðº â Ð¼ÐµÐ¹ÐºÐµÑÐ¾Ð¼ (0.02%).
-- Ð¢Ð°ÐºÑ Ð²Ð¾ÑÐºÐµÑÐ° 5 Ð¼Ð¸Ð½ÑÑ; ÑÐ¾Ð¿ÑÐ¾Ð²Ð¾Ð¶Ð´ÐµÐ½Ð¸Ðµ Ð¿Ð¾Ð·Ð¸ÑÐ¸Ð¹ Ð¸Ð´ÑÑ Ð¿Ð¾ 1m Ð±Ð°ÑÐ°Ð¼ Ñ Ð¿ÑÐ¾ÑÐ»Ð¾Ð³Ð¾ Ð¿ÑÐ¾Ð³Ð¾Ð½Ð°,
-  Ð¿Ð¾ÑÑÐ¾Ð¼Ñ Ð±ÐµÐ·ÑÐ±ÑÑÐ¾Ðº/ÑÐ°Ð¹Ð¼-ÑÑÐ¾Ð§ ÑÐ°Ð±Ð¾ÑÐ°ÑÑ Ñ Ð³ÑÐ°Ð½ÑÐ»ÑÑÐ½Ð¾ÑÑÑÑ 1 Ð¼Ð¸Ð½ÑÑÐ°.
+Модель исполнения (paper):
+- Вход postOnly по best bid (long) / best ask (short): fill, только если 1m свеча
+  коснулась лимитной цены (мейкер при касании). Не fill за 1 закрытый бар — отмена.
+- Если в одной 1m свече касаются и SL, и TP — засчитываем SL (худший случай).
+- SL закрывается тейкером (0.055%), TP и безубыток — мейкером (0.02%).
+- Такт воркера 5 минут; сопровождение позиций идёт по 1m барам с прошлого прогона,
+  поэтому безубыток/тайм-стоЧ работают с гранулярностью 1 минута.
 """
 import json
 import os
@@ -18,19 +18,20 @@ from datetime import datetime, timezone
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 BASE = "https://api.bybit.com"
-ACCOUNT0 = 1000.0            # ÑÑÐ°ÑÑÐ¾Ð²ÑÐ¹ paper-Ð±Ð°Ð»Ð°Ð½Ñ
-RISK_PCT = 0.01              # Â«Ð±Ð¸Ð»ÐµÑÂ» = 1% Ð±Ð°Ð»Ð°Ð½ÑÐ° Ð½Ð° ÑÐ´ÐµÐ»ÐºÑ
-MAX_POS = 4                  # Ð¼Ð°ÐºÑÐ¸Ð¼ÑÐ¼ Ð¾Ð´Ð½Ð¾Ð²ÑÐµÐ¼ÐµÐ½Ð½ÑÑ Ð¿Ð¾Ð·Ð¸ÑÐ¸Ð¹
-MAX_DAILY_LOSS_PCT = 0.04    # Ð´Ð½ÐµÐ²Ð½Ð¾Ð¹ ÑÑÐ¾Ð¿-Ð°ÑÑ -4%
-MIN_ATR_PCT = 0.12           # ÑÐ¸Ð»ÑÑÑ Ð²Ð¾Ð»Ð°ÑÐ¸Ð»ÑÐ½Ð¾ÑÑÐ¸ ATR%/ÑÐµÐ½Ð° Ð½Ð° 1m
+ACCOUNT0 = 1000.0            # стартовый paper-баланс
+RISK_PCT = 0.01              # «билет» = 1% баланса на сделку
+MAX_POS = 4                  # максимум одновременных позиций
+MAX_DAILY_LOSS_PCT = 0.04    # дневной стоп-аут -4%
+MIN_ATR_PCT = 0.12           # фильтр волатильности ATR%/цена на 1m
 SL_ATR_MULT = 1.5            # SL = 1.5 * ATR(1m)
-SL_MIN_PCT, SL_MAX_PCT = 0.0015, 0.006   # Ð·Ð°Ð¶Ð¸Ð¼ 0.15%..0.60%
+SL_MIN_PCT, SL_MAX_PCT = 0.0015, 0.006   # зажим 0.15%..0.60%
 R_MULT = 2.5                 # TP = 2.5 * SL
-BE_MULT = 1.2                # Ð±ÐµÐ·ÑÐ±ÑÑÐ¾Ðº Ð¿ÑÐ¸ Ð¿ÑÐ¾ÑÐ¸ÑÐµ >= 1.2 * SL_dist
-BE_OFFSET = 0.0006           # +0.06% Ðº Ð²ÑÐ¾Ð´Ñ
-TIME_STOP_MS = 20 * 60_000   # ÑÐ°Ð¹Ð¼-ÑÑÐ¾Ð¿ 20 Ð¼Ð¸Ð½ÑÑ
-ENTRY_TIMEOUT_MS = 60_000    # Ð¾ÑÐ¼ÐµÐ½Ð° Ð½Ðµ-fill Ð»Ð¸Ð¼Ð¸ÑÐ½Ð¸ÐºÐ°
-MAKER, TAKER = 0.0002, 0.00055
+BE_MULT = 1.2                # безубыток при профите >= 1.2 * SL_dist
+BE_OFFSET = 0.0006           # +0.06% к входу
+TIME_STOP_MS = 20 * 60_000   # тайм-стоп 20 минут
+ENTRY_TIMEOUT_MS = 60_000    # отмена не-fill лимитника
+MA
+KER, TAKER = 0.0002, 0.00055
 
 SYMBOLS = ["BTCUSDT", "ETHUSDT", "SOLUSDT", "XRPUSDT", "DOGEUSDT", "SUIUSDT",
            "AVAXUSDT", "LINKUSDT", "ADAUSDT", "BNBUSDT", "NEARUSDT", "APTUSDT",
@@ -64,7 +65,7 @@ def klines(symbol, interval, limit):
     if not res or not res.get("list"):
         return []
     out = []
-    for r in reversed(res["list"]):  # Ð¾Ñ ÑÐ²ÐµÐ¶Ð¸Ñ Ðº ÑÑÐ°ÑÑÐ¼ -> ÑÑÐ¾Ð½Ð¾Ð»Ð¾Ð³Ð¸ÑÐµÑÐºÐ¸Ð¹ Ð¿Ð¾ÑÑÐ´Ð¾Ðº
+    for r in reversed(res["list"]):  # от свежих к старым -> хронологический порядок
         out.append({"t": int(r[0]), "o": float(r[1]), "h": float(r[2]),
                     "l": float(r[3]), "c": float(r[4]), "v": float(r[5])})
     return out
@@ -84,7 +85,7 @@ def orderbook(symbol):
         return None
 
 
-# ---------------- Ð¸Ð½Ð´Ð¸ÐºÐ°ÑÐ¾ÑÑ (ÑÐ¸ÑÑÑÐ¹ python, Ð±ÐµÐ· Ð·Ð°Ð²ð¸Ð¸ÑÐ¸Ð¼Ð¾ÑÑÐµÐ¹) ----------------
+# ---------------- инЊикаторы (чистый python, без зав𸁐симостей) ----------------
 
 def ema(vals, n):
     if len(vals) < n:
@@ -135,11 +136,11 @@ def bollinger(closes, n=20, mult=2.0):
     return mid + mult * sd, mid - mult * sd
 
 
-# ---------------- ÑÐ¸Ð³Ð½Ð°Ð»Ñ ----------------
+# ---------------- сигналы ----------------
 
 def candle_side(m1, m5_prev):
-    ""'long'/'short'/None Ð¿Ð¾ Ð¿Ð¾ÑÐ»ÐµÐ´Ð½ÐµÐ¹ ÐÐ§ÐÐÐ ÐÐ¢ÐÐ 1m ÑÐ²ÐµÑÐµ. Ð¡ÑÐ°ÐºÐ°Ð´ (OBI) Ð¿ÑÐ¾Ð²ÐµÑÑÑÑÑÑ
-    ÐÐ¾ÑÐ´ÐµÐ»ÑÐ½Ð¾ Ð¿Ð¾ Ð¶Ð¸Ð²Ð¾Ð¼Ñ ÑÑÐ°ÐºÐ°Ð½Ñ Ð² open_new()."""
+    ""'long'/'short'/None по последней ЕЧАКРКТЗИ 1m свече. Стакад (OBI) проверрятся
+    Лотдельно по живому стакану в open_new()."""
     if len(m1) < 40 or m5_prev["ema21"] is None:
         return None
     c = m1[-1]
@@ -153,7 +154,8 @@ def candle_side(m1, m5_prev):
     r = rsi(closes, 14)
     if r is None:
         return None
-    vsma = sma([x["v"] for x in m1], 20)
+    vsma = sma([x["v"] for x in m1
+], 20)
     if not vsma or c["v"] < 1.8 * vsma:
         return None
     if len(m1) < 6:
@@ -169,7 +171,7 @@ def candle_side(m1, m5_prev):
     return None
 
 
-# ---------------- ÑÑÐµÐ¹Ñ Ð¸ Ð²ÑÐ²Ð¾Ð´Ñ ----------------
+# ---------------- стейт и выводы ----------------
 
 def load_state():
     p = os.path.join(RESULTS, "state.json")
@@ -202,8 +204,8 @@ def crash():
 
 
 def close_position(p, px, why, s):
-    """ÐÐ°ÐºÑÑÑÐ¸Ðµ Ð¿Ð¾Ð·Ð¸ÑÐ¸Ð¸ Ð¿Ð¾ ÑÐµÐ½Ðµ px Ñ ÑÑÑÑÐ¾Ð¼ ÐºÐ¾Ð¼Ð¸ÑÑÐ¸Ð¹: SL = ÑÐµÐ¹ÐºÐµÑ, TP/time = Ð¼ÐµÐ¹ÐºÐµÑ.
-    ÐÑÐ¾Ð´ Ð²ÑÐµÐ³Ð´Ð° Ð¼ÐµÐ¹ÐºÐµÑ (postOnly)."""
+    """Закрытие позиции по цене px с учётом комиссий: SL = тейкер, TP/time = мейкер.
+    Вход всегда мейкер (postOnly)."""
     fee_out = TAKER if why in ("sl", "stopout") else MAKER
     if p["side"] == "long":
         pnl = (px - p["entry"]) * p["qty"]
@@ -213,7 +215,8 @@ def close_position(p, px, why, s):
     s["balance"] += pnl
     s["realized_day"] += pnl
     append_line("trades.jsonl", json.dumps({
-        "t_close": datetime.now(timezone.utc).isoformat(),
+        "t_clo
+se": datetime.now(timezone.utc).isoformat(),
         "symbol": p["symbol"], "side": p["side"], "entry": p["entry"],
         "exit": px, "qty": p["qty"], "reason": why, "pnl": round(pnl, 4),
         "balance": round(s["balance"], 2), "be": p["be"] is not None,
@@ -222,10 +225,10 @@ def close_position(p, px, why, s):
     log(f"close {p['symbol']} {why} pnl={pnl:.2f} bal={s['balance']:.2f}")
 
 
-# ---------------- Ð¸ÑÐ¿Ð¾Ð»Ð½ÐµÐ½Ð¸Ðµ Ð¸ ÑÐ¾Ð¿ÑÐ¾Ð²Ð¾Ð¶Ð´ÐµÐ½Ð¸Ðµ ----------------
+# ---------------- исполнение и сопровождение ----------------
 
 def fill_pending(s, now_ms, per_sym):
-    """Pending postOnly-Ð¾ÑÐ´ÐµÑÐ°: fill Ð¿ÑÐ¸ ÐºÐ°ÑÐ°Ð½Ð¸Ð¸ ÑÐµÐ½Ñ Ð»Ð¸Ð¼Ð¸ÑÐ½Ð¸ÐºÐ° 1m ÑÐ²ÐµÑÐ¾Ð¹."""
+    """Pending postOnly-ордера: fill при касании цены лимитника 1m свечой."""
     keep = []
     for o in s["pending"]:
         bars = [b for b in per_sym.get(o["symbol"], {}).get("m1", []) if b["t"] >= o["t"]]
@@ -238,7 +241,7 @@ def fill_pending(s, now_ms, per_sym):
                 break
     if filled is None:
         if now_ms - o["t"] >= 2 * ENTRY_TIMEOUT_MS:
-            log(f"cancel {o['symbol']} {o['side']} @ {o['price']} (Ð½ÐµÑ fill Ð·Ð° 1 Ð±Ð°Ñ)")
+            log(f"cancel {o['symbol']} {o['side']} @ {o['price']} (нет fill за 1 бар)")
         else:
             keep.append(o)
         continue
@@ -247,7 +250,7 @@ def fill_pending(s, now_ms, per_sym):
         tp = filled + R_MULT * d if o["side"] == "long" else filled - R_MULT * d
         s["positions"].append({
             "symbol": o["symbol"], "side": o["side"], "qty": o["qty"], "entry": filled,
-            "entry_t": fill_t + 60_000,  # ÑÐ¾Ð¿ÑÐ¾Ð²Ð¾Ð¶Ð´ÐµÐ½Ð¸Ðµ ÑÐ¾ ÑÐ»ÐµÐ´ÑÑÑÐµÐ³Ð¾ Ð±Ð°ÑÐ° Ð¿Ð¾ÑÐ»Ðµ fill
+            "entry_t": fill_t + 60_000,  # сопровождение со следующего бара после fill
             "sl": sl, "tp": tp, "sl_dist": d, "be": None,
             "rsi": o["rsi"], "atr_pct": o["atr_pct"],
             "vol_mult": o["vol_mult"], "obi": o["obi"]})
@@ -256,7 +259,8 @@ def fill_pending(s, now_ms, per_sym):
 
 
 def manage_positions(s, per_sym):
-    keep = []
+    k
+eep = []
     for p in s["positions"]:
         bars = [b for b in per_sym.get(p["symbol"], {}).get("m1", [])
                 if b["t"] > p["entry_t"]]
@@ -282,13 +286,13 @@ def manage_positions(s, per_sym):
                     done = True
                     break
                 prof = p["entry"] - b["l"]
-            # Ð±ÐµÐ·ÑÐ±ÑÑÐ¾Ðº: Ð¿ÑÐ¾ÑÐ¸Ñ >= 1.2 * SL_dist -> SL Ð½Ð° Ð²ÑÐ¾Ð´ + 0.06%
+            # безубыток: профит >= 1.2 * SL_dist -> SL на вход + 0.06%
             if p["be"] is None and prof >= BE_MULT * p["sl_dist"]:
                 p["be"] = b["t"]
                 off = BE_OFFSET * p["entry"]
                 p["sl"] = p["entry"] + off if p["side"] == "long" else p["entry"] - off
                 log(f"BE {p['symbol']} sl->{p['sl']:.6g}")
-        # ÑÐ°Ð¹Ð¼-ÑÑÐ¾Ð¿ 20 Ð¼Ð¸Ð½ÑÑ: Ð·Ð°ÐºÑÑÐ²Ð°ÐµÐ¼ Ð¿Ð¾ close Ð¿Ð¾ÑÐ»ÐµÐ´Ð½ÐµÐ³Ð¾ 1m Ð±Ð°ÑÐ°
+        # тайм-стоп 20 минут: закрываем по close последнего 1m бара
         if not done and bars and bars[-1]["t"] - p["entry_t"] >= TIME_STOP_MS:
             close_position(p, bars[-1]["c"], "time", s)
             done = True
@@ -306,7 +310,8 @@ def open_new(s, now_ms, obs, per_sym):
         if not ob:
             continue
         if any(p["symbol"] == sym for p in s["positions"]) \
-                or any(o["symbol"] == sym for o in s["pending"]):
+                or any(o["symbol"] == sym for o in s["pe
+nding"]):
             continue
         if len(s["positions"]) >= MAX_POS:
             break
@@ -333,7 +338,7 @@ def open_new(s, now_ms, obs, per_sym):
         log(f"signal POST-ONLY {sym} {sig} @ {ep} qty={qty} ticket={ticket:.2f}")
 
 
-# ---------------- Ð³Ð»Ð°Ð²Ð½ÑÐ¹ ÑÐ¸ÐºÐ» ----------------
+# ---------------- главный цикл ----------------
 
 def main():
     s = load_state()
@@ -343,10 +348,10 @@ def main():
         s["day_key"] = today
         s["day_start_balance"] = s["balance"]
         s["realized_day"] = 0.0
-        log(f"Ð½Ð¾Ð²ÑÐ¹ UTC Ð´ÐµÐ½Ñ, ÑÑÐ°ÑÑ {s['day_start_balance']:.2f}")
+        log(f"новый UTC день, старт {s['day_start_balance']:.2f}")
 
     if s["paused_until"] > now_ms:
-        log("paused (daily stop-out Ð´Ð¾ 00:00 UTC)")
+        log("paused (daily stop-out до 00:00 UTC)")
     else:
         per_sym, obs = {}, {}
         for sym in SYMBOLS:
@@ -354,10 +359,11 @@ def main():
             m5 = klines(sym, "5", 100)
             ob = orderbook(sym)
             if len(m1) < 40 or len(m5) < 22 or not ob:
-                log(f"skip {sym}: Ð¼Ð°Ð»Ð¾ Ð´Ð°Ð½Ð½ÑÑ")
+                log(f"skip {sym}: мало данных")
                 continue
-            # Ð¿Ð¾ÑÐ»ÐµÐ´Ð½ÑÑ ÑÐ²ÐµÑÐ° Ð² Ð²ÑÐ´Ð°ÑÐµ Bybit Ð¼Ð¾Ð¶ÐµÑ Ð±ÑÑÑ Ð½ÐµÐ·Ð°ÐºÑÑÑÐ¾Ð¹ â Ð¾ÑÑÐµÐ·Ð°ÐµÐ¼ ÐµÑ
-            m1_closed = m1[:-1] if now_ms - m1[-1]["t"] < 60_000 else m1
+            # последняя свеча в выдаче Bybit может быть незакрытой — отрезаем её
+            m1_closed = m1[:-1] if now
+_ms - m1[-1]["t"] < 60_000 else m1
             m5_closed = m5[:-1] if now_ms - m5[-1]["t"] < 300_000 and len(m5) > 21 else m5
             if len(m1_closed) < 40:
                 continue
@@ -378,10 +384,10 @@ def main():
         fill_pending(s, now_ms, per_sym)
         manage_positions(s, per_sym)
 
-        # Ð´Ð½ÐµÐ²Ð½Ð¾Ð¹ ÑÑÐ¾Ð¿-Ð°ÑÑ ÐÐÐ¡ÐÐ ÑÐ¾Ð¿ÑÐ¾Ð²Ð¾Ð¶Ð´ÐµÐ½Ð¸Ñ: Ð¿Ð¾Ð·Ð¸ÑÐ¸Ð¸ Ð·Ð°ÐºÑÑÐ²Ð°ÐµÐ¼ Ð¿Ð¾ ÑÑÐ½ÐºÑ
-        # (Ð¿Ð¾ÑÐ»ÐµÐ´Ð½ÑÑ ÑÐµÐ½Ð°), PnL ÑÐµÐ°Ð»ÑÐ½Ð¾ Ð¿Ð¾Ð¿Ð°Ð´Ð°ÐµÑ Ð² Ð±Ð°Ð»Ð°Ð½Ñ
+        # дневной стоп-аут ПОСЛЕ сопровождения: позиции закрываем по рынку
+        # (последняя цена), PnL реально попадает в баланс
         if s["realized_day"] <= -s["day_start_balance"] * MAX_DAILY_LOSS_PCT:
-            log(f"DAILY STOP-OUT: day={s['realized_day']:.2f}, Ð·Ð°ÐºÑÑÐ²Ð°ÐµÐ¼ Ð²ÑÑ Ð¿Ð¾ ÑÑÐ½ÐºÑ")
+            log(f"DAILY STOP-OUT: day={s['realized_day']:.2f}, закрываем всё по рынку")
             for p in list(s["positions"]):
                 px = per_sym.get(p["symbol"], {}).get("m1", [{}])[-1].get("c")
                 if px:
@@ -397,7 +403,8 @@ def main():
     append_line("equity.csv",
                 f"{datetime.now(timezone.utc).isoformat()},"
                 f"{s['balance']:.2f},{len(s['positions'])}|{len(s['pending'])}")
-    log(f"pos={len(s['positions'])} pending={len(s['pending'])} "
+    log(
+f"pos={len(s['positions'])} pending={len(s['pending'])} "
         f"bal={s['balance']:.2f} day={s['realized_day']:.2f}")
 
 
@@ -406,4 +413,4 @@ if __name__ == "__main__":
         main()
     except Exception:
         crash()
-        raisÿÿÿ
+        rais??
