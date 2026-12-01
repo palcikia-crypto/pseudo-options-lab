@@ -13,26 +13,30 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - {win: "7d,1m,7", name: 7d}
-          - {win: "30d,1m,30", name: 30d}
-          - {win: "180d,5m,180", name: 180d}
-          - {win: "365d,5m,365", name: 365d}
+          - {win: "7d,1m,7,0,1", name: 7d-0}
+          - {win: "30d,1m,30,0,1", name: 30d-0}
+          - {win: "180d,5m,180,0,2", name: 180d-0}
+          - {win: "180d,5m,180,1,2", name: 180d-1}
+          - {win: "365d,5m,365,0,4", name: 365d-0}
+          - {win: "365d,5m,365,1,4", name: 365d-1}
+          - {win: "365d,5m,365,2,4", name: 365d-2}
+          - {win: "365d,5m,365,3,4", name: 365d-3}
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
-      - name: Backtest window
+      - name: Backtest sub-range
         env:
           BT_WINDOW: ${{ matrix.win }}
         run: python bt.py
       - name: Upload part
         uses: actions/upload-artifact@v4
         with:
-          name: bt-part-${{ matrix.name }}
-          path: results/bt_part_${{ matrix.name }}.json
+          name: bt-${{ matrix.name }}
+          path: results/bt_part_*.json
 
   merge:
     needs: windows
@@ -47,14 +51,14 @@ jobs:
           python-version: "3.11"
       - uses: actions/download-artifact@v4
         with:
-          pattern: bt-part-*
+          pattern: bt-*
           path: artifacts
           merge-multiple: true
       - name: Assemble parts
         run: |
           mkdir -p results
-          cp artifacts/bt_part_*.json results/ 2>/dev/null || true
-          ls -la results
+          find artifacts -name "bt_part_*.json" -exec cp {} results/ \;
+          ls results
       - name: Merge report
         run: python bt_merge.py
       - name: Commit report

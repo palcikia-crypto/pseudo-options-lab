@@ -1,20 +1,17 @@
 #!/usr/bin/env python3
-"""BT - исторический прогон правил ТЗ «псевдо-опционы».
+"""BT - исторический прогон правил ТЗ «псевдо-опционы» (матрица под-отрезков).
 
-Запускается из .github/workflows/bt.yml МАТРИЦЕЙ: один job = одно окно
-(env BT_WINDOW = "wname,tf,days"). Пишет results/bt_part_{wname}.json
-+ артефакт bt-part-{wname}. Финальную сборку делает job merge (bt_merge.py).
-
-Окна 7d/30d: точный 1m-режим (сигналы 1m, тренд 5m EMA21) как в live-движке.
-Окна 180d/365d: 5m-режим (сигналы 5m, тренд 25m EMA21) - устойчивость правил
-на другом темпе; тайм-стоп = 20 баров сигнального ТФ.
+Env BT_WINDOW = "wname,tf,days,sub,subn", например "365d,5m,365,3,4":
+окно делится на subn под-отрезков, job номер sub качает и прогоняет только свой.
+Каждый под-отрезок реплеится независимо (тёплый старт 40 баров внутри отрезка);
+пограничный эффект - несколько сделок, в отчёте это ограничение.
 
 Честно НЕ моделируется:
 - OBI-фильтр стакана >= 1.2 (исторических стаканов нет);
 - глобальный лимит 4 позиции и дневной стоп-аут -4% (пары независимы);
 - вход = close сигнального бара (мейкер), без живого стакана.
 
-Комиссии как в live: вход мейкер 0.02%, SL тейкер 0.05%, TP/безубыток/тайм-стоп мейкер 0.02%.
+Комиссии: вход мейкер 0.02%, SL тейкер 0.05%, TP/безубыток/тайм-стоп мейкер 0.02%.
 """
 import json
 import os
@@ -35,21 +32,23 @@ SL_MIN_PCT, SL_MAX_PCT = 0.0015, 0.006
 BE_MULT, BE_OFFSET = 1.2, 0.0006
 TIME_STOP_BARS = 20
 BASE_RR, BASE_VOL, BASE_SL = 2.5, 1.8, 1.5
-RR_GRID = [2.0, 2.5, 3.0]
-VOL_GRID = [1.5, 1.8, 2.2]
-SL_GRID = [1.2, 1.5]
 
 
 def log(msg):
     print(f"[bt {datetime.now(timezone.utc).strftime('%H:%M:%S')}] {msg}", flush=True)
 
 
-def http_json(url, retries=3, timeout=15):
+def http_json(url, retries=4, timeout=15):
     for i in range(retries):
         try:
             req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 pseudo-opt-bt/1.0"})
             with urllib.request.urlopen(req, timeout=timeout) as r:
                 return json.loads(r.read().decode())
+        except urllib.error.HTTPError as e:
+            if e.code in (429, 502, 503):
+                time.sleep(2.0 * (i + 1))
+            else:
+                time.sleep(0.5 * (i + 1))
         except Exception as e:
             if i == retries - 1:
                 log(f"http FAIL {url[:90]}: {type(e).__name__}: {e}")
@@ -57,9 +56,10 @@ def http_json(url, retries=3, timeout=15):
     return None
 
 
-def fetch_bars(symbol, interval, days):
+def fetch_bars(symbol, interval, start_ts, end_ts):
     os.makedirs(CACHE, exist_ok=True)
-    path = os.path.join(CACHE, f"{symbol}_{interval}_{days}.json")
+    key = f"{symbol}_{interval}_{start_ts}_{end_ts}"
+    path = os.path.join(CACHE, key + ".json")
     if os.path.exists(path):
         try:
             with open(path) as f:
@@ -67,12 +67,10 @@ def fetch_bars(symbol, interval, days):
         except Exception:
             pass
     tf = 60 if interval == "1m" else 300
-    end = int(time.time()) - tf
-    start = end - days * 86400
     out = {}
-    cur = start
-    while cur <= end:
-        to = min(cur + 998 * tf, end)
+    cur = start_ts
+    while cur <= end_ts:
+        to = min(cur + 998 * tf, end_ts)
         res = http_json(f"{BASE}/futures/usdt/candlesticks?contract={symbol}"
                         f"&interval={interval}&from={cur}&to={to}&limit=999")
         if isinstance(res, list):
@@ -197,12 +195,10 @@ def aggregate25(bars):
 class Trend:
     def __init__(self, tbars):
         closes = [b["c"] for b in tbars]
-        self.t_end = []
-        self.c = closes
         self.ema = ema_series(closes, 21)
         tf_ms = tbars[1]["t"] - tbars[0]["t"] if len(tbars) > 1 else 300000
-        for b in tbars:
-            self.t_end.append(b["t"] + tf_ms)
+        self.t_end = [b["t"] + tf_ms for b in tbars]
+        self.c = closes
 
     def at(self, bar_end_ms):
         lo, hi, ans = 0, len(self.t_end) - 1, None
@@ -286,9 +282,9 @@ def replay(bars, sigs, atrs, rr_mult, sl_mult):
             if exit_px is not None:
                 raw = (exit_px - pos["entry"]) if pos["side"] == "long" else (pos["entry"] - exit_px)
                 fee = (pos["entry"] + exit_px) * (MAKER + fee_out)
-                trades.append({"i": pos["i0"], "side": pos["side"],
-                               "R": round((raw - fee) / pos["sd"], 4), "reason": reason,
-                               "hold": i - pos["fi"], "t": bars[pos["i0"]]["t"]})
+                trades.append({"side": pos["side"], "R": round((raw - fee) / pos["sd"], 4),
+                               "reason": reason, "hold": i - pos["fi"],
+                               "t": bars[pos["i0"]]["t"]})
                 pos = None
             continue
         if pending is not None:
@@ -329,20 +325,25 @@ def stats(trades):
             "maxdd_R": round(mdd, 2), "exits": reasons}
 
 
-def run_window(wname, tf, days):
+def run_sub(wname, tf, days, sub, subn):
     t0 = time.time()
+    now = int(time.time())
+    start = now - days * 86400
+    rlen = days * 86400 // subn
+    s0 = start + sub * rlen
+    e0 = (now - (60 if tf == "1m" else 300)) if sub == subn - 1 else min(s0 + rlen, now)
     per_pair = {}
     all_trades = []
     bars_1m = {}
     for sym in SYMBOLS:
-        bars = fetch_bars(sym, tf, days)
+        bars = fetch_bars(sym, tf, s0, e0)
         if tf == "1m":
-            tbars = fetch_bars(sym, "5m", days)
+            tbars = fetch_bars(sym, "5m", s0, e0)
             bars_1m[sym] = bars
         else:
             tbars = aggregate25(bars)
         if len(bars) < 60 or len(tbars) < 30:
-            per_pair[sym] = {"trades": 0, "note": "мало истории"}
+            per_pair[sym] = {"trades": 0}
             continue
         trend = Trend(tbars)
         sigs, atrs = build_signals(bars, trend, BASE_VOL)
@@ -351,33 +352,16 @@ def run_window(wname, tf, days):
             t["symbol"] = sym
         all_trades.extend(trades)
         per_pair[sym] = stats(trades)
-        log(f"{wname} {sym}: {len(trades)} trades, sumR={per_pair[sym].get('sum_R')} ({time.time() - t0:.0f}s)")
-
-    total = stats(all_trades)
-    total["usd_proxy"] = round(total["sum_R"] * 10.0, 1)
-
-    by_hour = {}
-    for t in all_trades:
-        h = datetime.fromtimestamp(t["t"] / 1000, tz=timezone.utc).hour
-        d = by_hour.setdefault(str(h), {"n": 0, "sum_R": 0.0})
-        d["n"] += 1
-        d["sum_R"] = round(d["sum_R"] + t["R"], 2)
-
-    months = {}
-    for t in all_trades:
-        key = datetime.fromtimestamp(t["t"] / 1000, tz=timezone.utc).strftime("%Y-%m")
-        d = months.setdefault(key, {"n": 0, "sum_R": 0.0})
-        d["n"] += 1
-        d["sum_R"] = round(d["sum_R"] + t["R"], 2)
+        log(f"{wname}[{sub}] {sym}: {len(trades)} trades ({time.time() - t0:.0f}s)")
 
     sweep = []
-    if wname == "30d":
+    if wname == "30d" and subn == 1:
         for rr in [2.0, 2.5, 3.0]:
             for vm in [1.5, 1.8, 2.2]:
                 for sm in [1.2, 1.5]:
                     all_tr = []
                     for sym, bars in bars_1m.items():
-                        tbars = fetch_bars(sym, "5m", 30)
+                        tbars = fetch_bars(sym, "5m", s0, e0)
                         if len(bars) < 60 or len(tbars) < 30:
                             continue
                         trend = Trend(tbars)
@@ -388,18 +372,24 @@ def run_window(wname, tf, days):
                                   "sum_R": st["sum_R"], "winrate": st["winrate"], "maxdd_R": st["maxdd_R"]})
                     log(f"sweep rr={rr} vol={vm} sl={sm}: n={st['trades']} sumR={st['sum_R']}")
 
-    part = {"window": wname, "tf": tf, "total": total, "pairs": per_pair,
-            "by_hour": by_hour, "months": months, "sweep": sweep,
+    compact = [[t["symbol"], t["side"], t["R"], t["reason"], t["t"]] for t in all_trades]
+    part = {"window": wname, "tf": tf, "sub": sub, "subn": subn,
+            "pairs": per_pair, "trades": compact, "sweep": sweep,
             "generated": datetime.now(timezone.utc).isoformat(timespec="seconds")}
     os.makedirs(RESULTS, exist_ok=True)
-    with open(os.path.join(RESULTS, f"bt_part_{wname}.json"), "w") as f:
+    fn = f"bt_part_{wname}_{sub}.json" if subn > 1 else f"bt_part_{wname}.json"
+    with open(os.path.join(RESULTS, fn), "w") as f:
         json.dump(part, f, ensure_ascii=False)
-    log(f"window {wname} done in {time.time() - t0:.0f}s: n={total['trades']} sumR={total['sum_R']} wr={total['winrate']}")
+    st = stats(all_trades)
+    log(f"SUB DONE {fn}: n={st['trades']} sumR={st['sum_R']} wr={st['winrate']} in {time.time() - t0:.0f}s")
 
 
 if __name__ == "__main__":
     spec = os.environ.get("BT_WINDOW", "")
     if not spec:
-        raise SystemExit("BT_WINDOW env required, e.g. 30d,1m,30")
-    wname, tf, days = spec.split(",")
-    run_window(wname.strip(), tf.strip(), int(days))
+        raise SystemExit("BT_WINDOW env required, e.g. 365d,5m,365,3,4")
+    p = [x.strip() for x in spec.split(",")]
+    wname, tf, days = p[0], p[1], int(p[2])
+    sub = int(p[3]) if len(p) > 3 else 0
+    subn = int(p[4]) if len(p) > 4 else 1
+    run_sub(wname, tf, days, sub, subn)
