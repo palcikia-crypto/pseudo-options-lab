@@ -1,1 +1,79 @@
-bmFtZTogYnQKb246CiAgd29ya2Zsb3dfZGlzcGF0Y2g6CiAgcHVzaDoKICAgIHBhdGhzOiBbImJ0LnB5IiwgImJ0X21lcmdlLnB5IiwgIi5naXRodWIvd29ya2Zsb3dzL2J0LnltbCJdCgpjb25jdXJyZW5jeToKICBncm91cDogYnQKCmpvYnM6CiAgd2luZG93czoKICAgIHN0cmF0ZWd5OgogICAgICBmYWlsLWZhc3Q6IGZhbHNlCiAgICAgIG1heC1wYXJhbGxlbDogNAogICAgICBtYXRyaXg6CiAgICAgICAgaW5jbHVkZToKICAgICAgICAgIC0ge3dpbjogIjdkLDFtLDcsMCwxIiwgbmFtZTogN2QtMH0KICAgICAgICAgIC0ge3dpbjogIjMwZCwxbSwzMCwwLDEiLCBuYW1lOiAzMGQtMH0KICAgICAgICAgIC0ge3dpbjogIjE4MGQsNW0sMTgwLDAsMiIsIG5hbWU6IDE4MGQtMH0KICAgICAgICAgIC0ge3dpbjogIjE4MGQsNW0sMTgwLDEsMiIsIG5hbWU6IDE4MGQtMX0KICAgICAgICAgIC0ge3dpbjogIjM2NWQsNW0sMzY1LDAsNCIsIG5hbWU6IDM2NWQtMH0KICAgICAgICAgIC0ge3dpbjogIjM2NWQsNW0sMzY1LDEsNCIsIG5hbWU6IDM2NWQtMX0KICAgICAgICAgIC0ge3dpbjogIjM2NWQsNW0sMzY1LDIsNCIsIG5hbWU6IDM2NWQtMn0KICAgICAgICAgIC0ge3dpbjogIjM2NWQsNW0sMzY1LDMsNCIsIG5hbWU6IDM2NWQtM30KICAgIHJ1bnMtb246IHVidW50dS1sYXRlc3QKICAgIHRpbWVvdXQtbWludXRlczogMTIwCiAgICBzdGVwczoKICAgICAgLSB1c2VzOiBhY3Rpb25zL2NoZWNrb3V0QHY0CiAgICAgIC0gdXNlczogYWN0aW9ucy9zZXR1cC1weXRob25AdjUKICAgICAgICB3aXRoOgogICAgICAgICAgcHl0aG9uLXZlcnNpb246ICIzLjExIgogICAgICAtIG5hbWU6IEJhY2t0ZXN0IHN1Yi1yYW5nZQogICAgICAgIGVudjoKICAgICAgICAgIEJUX1dJTkRPVzogJHt7IG1hdHJpeC53aW4gfX0KICAgICAgICBydW46IHB5dGhvbiBidC5weQogICAgICAtIG5hbWU6IFVwbG9hZCBwYXJ0CiAgICAgICAgaWY6IGFsd2F5cygpCiAgICAgICAgdXNlczogYWN0aW9ucy91cGxvYWQtYXJ0aWZhY3RAdjQKICAgICAgICB3aXRoOgogICAgICAgICAgbmFtZTogYnQtJHt7IG1hdHJpeC5uYW1lIH19CiAgICAgICAgICBwYXRoOiByZXN1bHRzL2J0X3BhcnRfKi5qc29uCgogIG1lcmdlOgogICAgbmVlZHM6IHdpbmRvd3MKICAgIHJ1bnMtb246IHVidW50dS1sYXRlc3QKICAgIHRpbWVvdXQtbWludXRlczogMTAKICAgIHBlcm1pc3Npb25zOgogICAgICBjb250ZW50czogd3JpdGUKICAgIHN0ZXBzOgogICAgICAtIHVzZXM6IGFjdGlvbnMvY2hlY2tvdXRAdjQKICAgICAgLSB1c2VzOiBhY3Rpb25zL3NldHVwLXB5dGhvbkB2NQogICAgICAgIHdpdGg6CiAgICAgICAgICBweXRob24tdmVyc2lvbjogIjMuMTEiCiAgICAgIC0gdXNlczogYWN0aW9ucy9kb3dubG9hZC1hcnRpZmFjdEB2NAogICAgICAgIHdpdGg6CiAgICAgICAgICBwYXR0ZXJuOiBidC0qCiAgICAgICAgICBwYXRoOiBhcnRpZmFjdHMKICAgICAgICAgIG1lcmdlLW11bHRpcGxlOiB0cnVlCiAgICAgIC0gbmFtZTogQXNzZW1ibGUgcGFydHMKICAgICAgICBydW46IHwKICAgICAgICAgIG1rZGlyIC1wIHJlc3VsdHMKICAgICAgICAgIGZpbmQgYXJ0aWZhY3RzIC1uYW1lICJidF9wYXJ0XyouanNvbiIgLWV4ZWMgY3Age30gcmVzdWx0cy8gXDsgfHwgdHJ1ZQogICAgICAgICAgbHMgcmVzdWx0cwogICAgICAtIG5hbWU6IE1lcmdlIHJlcG9ydAogICAgICAgIHJ1bjogcHl0aG9uIGJ0X21lcmdlLnB5CiAgICAgIC0gbmFtZTogQ29tbWl0IHJlcG9ydAogICAgICAgIGlmOiBhbHdheXMoKQogICAgICAgIHJ1bjogfAogICAgICAgICAgZ2l0IGNvbmZpZyB1c2VyLm5hbWUgImJvdCIKICAgICAgICAgIGdpdCBjb25maWcgdXNlci5lbWFpbCAiYm90QHVzZXJzLm5vcmVwbHkuZ2l0aHViLmNvbSIKICAgICAgICAgIGdpdCBhZGQgcmVzdWx0cy9idF9yZXBvcnQuanNvbiByZXN1bHRzL0JUX1JFUE9SVC5tZCAyPi9kZXYvbnVsbCB8fCB0cnVlCiAgICAgICAgICBnaXQgZGlmZiAtLWNhY2hlZCAtLXF1aWV0ICYmIGVjaG8gIm5vIGNoYW5nZXMiICYmIGV4aXQgMAogICAgICAgICAgZ2l0IGNvbW1pdCAtbSAiYnQ6IHJlcG9ydCAkKGRhdGUgLXUgKyVGVCVUWikiCiAgICAgICAgICBmb3IgaSBpbiAxIDIgMzsgZG8KICAgICAgICAgICAgZ2l0IHB1bGwgLS1yZWJhc2UgLVggb3VycyBvcmlnaW4gbWFpbiB8fCB0cnVlCiAgICAgICAgICAgIGdpdCBwdXNoICYmIGJyZWFrCiAgICAgICAgICAgIHNsZWVwIDUKICAgICAgICAgIGRvbmUgfHwgZWNobyAiUFVTSF9GQUlMRUQiCg==
+name: bt
+on:
+  workflow_dispatch:
+  push:
+    paths: ["bt.py", "bt_merge.py", ".github/workflows/bt.yml"]
+
+concurrency:
+  group: bt
+  cancel-in-progress: true
+
+jobs:
+  windows:
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        include:
+          - {win: "7d,1m,7,0,1", name: 7d-0}
+          - {win: "30d,1m,30,0,1", name: 30d-0}
+          - {win: "180d,5m,180,0,2", name: 180d-0}
+          - {win: "180d,5m,180,1,2", name: 180d-1}
+          - {win: "365d,5m,365,0,4", name: 365d-0}
+          - {win: "365d,5m,365,1,4", name: 365d-1}
+          - {win: "365d,5m,365,2,4", name: 365d-2}
+          - {win: "365d,5m,365,3,4", name: 365d-3}
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Backtest sub-range
+        env:
+          BT_WINDOW: ${{ matrix.win }}
+        run: python bt.py
+      - name: Upload part
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: bt-${{ matrix.name }}
+          path: results/bt_part_*.json
+
+  merge:
+    needs: windows
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: bt-*
+          path: artifacts
+          merge-multiple: true
+      - name: Assemble parts
+        run: |
+          mkdir -p results
+          find artifacts -name "bt_part_*.json" -exec cp {} results/ \; || true
+          ls results
+      - name: Merge report
+        run: python bt_merge.py
+      - name: Commit report
+        if: always()
+        run: |
+          git config user.name "bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add results/bt_report.json results/BT_REPORT.md 2>/dev/null || true
+          git diff --cached --quiet && echo "no changes" && exit 0
+          git commit -m "bt: report $(date -u +%FT%TZ)"
+          for i in 1 2 3; do
+            git pull --rebase -X ours origin main || true
+            git push && break
+            sleep 5
+          done || echo "PUSH_FAILED"
