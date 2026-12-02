@@ -1,0 +1,506 @@
+{
+ "generated": "2026-12-02T01:23:23+00:00",
+ "windows": {
+  "7d": {
+   "tf": "1m",
+   "parts": 2,
+   "total": {
+    "trades": 0,
+    "sum_R": 0.0,
+    "winrate": null,
+    "pf": null,
+    "maxdd_R": 0.0,
+    "exits": {},
+    "usd_proxy": 0.0
+   },
+   "pairs": {},
+   "months": {}
+  },
+  "30d": {
+   "tf": "1m",
+   "parts": 2,
+   "total": {
+    "trades": 0,
+    "sum_R": 0.0,
+    "winrate": null,
+    "pf": null,
+    "maxdd_R": 0.0,
+    "exits": {},
+    "usd_proxy": 0.0
+   },
+   "pairs": {},
+   "months": {}
+  },
+  "180d": {
+   "tf": "5m",
+   "parts": 4,
+   "total": {
+    "trades": 0,
+    "sum_R": 0.0,
+    "winrate": null,
+    "pf": null,
+    "maxdd_R": 0.0,
+    "exits": {},
+    "usd_proxy": 0.0
+   },
+   "pairs": {},
+   "months": {}
+  },
+  "365d": {
+   "tf": "5m",
+   "parts": 8,
+   "total": {
+    "trades": 0,
+    "sum_R": 0.0,
+    "winrate": null,
+    "pf": null,
+    "maxdd_R": 0.0,
+    "exits": {},
+    "usd_proxy": 0.0
+   },
+   "pairs": {},
+   "months": {}
+  }
+ },
+ "stability": {
+  "BTC_USDT": {
+   "pos_windows": 0,
+   "of": 4,
+   "sum_R": 0.0,
+   "trades": 0,
+   "verdict": "KILL"
+  },
+  "ETH_USDT": {
+   "pos_windows": 0,
+   "of": 4,
+   "sum_R": 0.0,
+   "trades": 0,
+   "verdict": "KILL"
+  },
+  "SOL_USDT": {
+   "pos_windows": 0,
+   "of": 4,
+   "sum_R": 0.0,
+   "trades": 0,
+   "verdict": "KILL"
+  },
+  "XRP_USDT": {
+   "pos_windows": 0,
+   "of": 4,
+   "sum_R": 0.0,
+   "trades": 0,
+   "verdict": "KILL"
+  },
+  "DOGE_USDT": {
+   "pos_windows": 0,
+   "of": 4,
+   "sum_R": 0.0,
+   "trades": 0,
+   "verdict": "KILL"
+  },
+  "SUI_USDT": {
+   "pos_windows": 0,
+   "of": 4,
+   "sum_R": 0.0,
+   "trades": 0,
+   "verdict": "KILL"
+  },
+  "AVAX_USDT": {
+   "pos_windows": 0,
+   "of": 4,
+   "sum_R": 0.0,
+   "trades": 0,
+   "verdict": "KILL"
+  },
+  "LINK_USDT": {
+   "pos_windows": 0,
+   "of": 4,
+   "sum_R": 0.0,
+   "trades": 0,
+   "verdict": "KILL"
+  },
+  "ADA_USDT": {
+   "pos_windows": 0,
+   "of": 4,
+   "sum_R": 0.0,
+   "trades": 0,
+   "verdict": "KILL"
+  },
+  "BNB_USDT": {
+   "pos_windows": 0,
+   "of": 4,
+   "sum_R": 0.0,
+   "trades": 0,
+   "verdict": "KILL"
+  },
+  "NEAR_USDT": {
+   "pos_windows": 0,
+   "of": 4,
+   "sum_R": 0.0,
+   "trades": 0,
+   "verdict": "KILL"
+  },
+  "APT_USDT": {
+   "pos_windows": 0,
+   "of": 4,
+   "sum_R": 0.0,
+   "trades": 0,
+   "verdict": "KILL"
+  },
+  "ARB_USDT": {
+   "pos_windows": 0,
+   "of": 4,
+   "sum_R": 0.0,
+   "trades": 0,
+   "verdict": "KILL"
+  },
+  "OP_USDT": {
+   "pos_windows": 0,
+   "of": 4,
+   "sum_R": 0.0,
+   "trades": 0,
+   "verdict": "KILL"
+  },
+  "PEPE_USDT": {
+   "pos_windows": 0,
+   "of": 4,
+   "sum_R": 0.0,
+   "trades": 0,
+   "verdict": "KILL"
+  }
+ },
+ "by_hour": {},
+ "sweep": [
+  {
+   "rr": 2.0,
+   "vol": 1.5,
+   "sl_mult": 1.2,
+   "trades": 0,
+   "sum_R": 0.0,
+   "winrate": null,
+   "maxdd_R": 0.0
+  },
+  {
+   "rr": 2.0,
+   "vol": 1.5,
+   "sl_mult": 1.5,
+   "trades": 0,
+   "sum_R": 0.0,
+   "winrate": null,
+   "maxdd_R": 0.0
+  },
+  {
+   "rr": 2.0,
+   "vol": 1.8,
+   "sl_mult": 1.2,
+   "trades": 0,
+   "sum_R": 0.0,
+   "winrate": null,
+   "maxdd_R": 0.0
+  },
+  {
+   "rr": 2.0,
+   "vol": 1.8,
+   "sl_mult": 1.5,
+   "trades": 0,
+   "sum_R": 0.0,
+   "winrate": null,
+   "maxdd_R": 0.0
+  },
+  {
+   "rr": 2.0,
+   "vol": 2.2,
+   "sl_mult": 1.2,
+   "trades": 0,
+   "sum_R": 0.0,
+   "winrate": null,
+   "maxdd_R": 0.0
+  },
+  {
+   "rr": 2.0,
+   "vol": 2.2,
+   "sl_mult": 1.5,
+   "trades": 0,
+   "sum_R": 0.0,
+   "winrate": null,
+   "maxdd_R": 0.0
+  },
+  {
+   "rr": 2.5,
+   "vol": 1.5,
+   "sl_mult": 1.2,
+   "trades": 0,
+   "sum_R": 0.0,
+   "winrate": null,
+   "maxdd_R": 0.0
+  },
+  {
+   "rr": 2.5,
+   "vol": 1.5,
+   "sl_mult": 1.5,
+   "trades": 0,
+   "sum_R": 0.0,
+   "winrate": null,
+   "maxdd_R": 0.0
+  },
+  {
+   "rr": 2.5,
+   "vol": 1.8,
+   "sl_mult": 1.2,
+   "trades": 0,
+   "sum_R": 0.0,
+   "winrate": null,
+   "maxdd_R": 0.0
+  },
+  {
+   "rr": 2.5,
+   "vol": 1.8,
+   "sl_mult": 1.5,
+   "trades": 0,
+   "sum_R": 0.0,
+   "winrate": null,
+   "maxdd_R": 0.0
+  },
+  {
+   "rr": 2.5,
+   "vol": 2.2,
+   "sl_mult": 1.2,
+   "trades": 0,
+   "sum_R": 0.0,
+   "winrate": null,
+   "maxdd_R": 0.0
+  },
+  {
+   "rr": 2.5,
+   "vol": 2.2,
+   "sl_mult": 1.5,
+   "trades": 0,
+   "sum_R": 0.0,
+   "winrate": null,
+   "maxdd_R": 0.0
+  },
+  {
+   "rr": 3.0,
+   "vol": 1.5,
+   "sl_mult": 1.2,
+   "trades": 0,
+   "sum_R": 0.0,
+   "winrate": null,
+   "maxdd_R": 0.0
+  },
+  {
+   "rr": 3.0,
+   "vol": 1.5,
+   "sl_mult": 1.5,
+   "trades": 0,
+   "sum_R": 0.0,
+   "winrate": null,
+   "maxdd_R": 0.0
+  },
+  {
+   "rr": 3.0,
+   "vol": 1.8,
+   "sl_mult": 1.2,
+   "trades": 0,
+   "sum_R": 0.0,
+   "winrate": null,
+   "maxdd_R": 0.0
+  },
+  {
+   "rr": 3.0,
+   "vol": 1.8,
+   "sl_mult": 1.5,
+   "trades": 0,
+   "sum_R": 0.0,
+   "winrate": null,
+   "maxdd_R": 0.0
+  },
+  {
+   "rr": 3.0,
+   "vol": 2.2,
+   "sl_mult": 1.2,
+   "trades": 0,
+   "sum_R": 0.0,
+   "winrate": null,
+   "maxdd_R": 0.0
+  },
+  {
+   "rr": 3.0,
+   "vol": 2.2,
+   "sl_mult": 1.5,
+   "trades": 0,
+   "sum_R": 0.0,
+   "winrate": null,
+   "maxdd_R": 0.0
+  },
+  {
+   "rr": 2.0,
+   "vol": 1.5,
+   "sl_mult": 1.2,
+   "trades": 0,
+   "sum_R": 0.0,
+   "winrate": null,
+   "maxdd_R": 0.0
+  },
+  {
+   "rr": 2.0,
+   "vol": 1.5,
+   "sl_mult": 1.5,
+   "trades": 0,
+   "sum_R": 0.0,
+   "winrate": null,
+   "maxdd_R": 0.0
+  },
+  {
+   "rr": 2.0,
+   "vol": 1.8,
+   "sl_mult": 1.2,
+   "trades": 0,
+   "sum_R": 0.0,
+   "winrate": null,
+   "maxdd_R": 0.0
+  },
+  {
+   "rr": 2.0,
+   "vol": 1.8,
+   "sl_mult": 1.5,
+   "trades": 0,
+   "sum_R": 0.0,
+   "winrate": null,
+   "maxdd_R": 0.0
+  },
+  {
+   "rr": 2.0,
+   "vol": 2.2,
+   "sl_mult": 1.2,
+   "trades": 0,
+   "sum_R": 0.0,
+   "winrate": null,
+   "maxdd_R": 0.0
+  },
+  {
+   "rr": 2.0,
+   "vol": 2.2,
+   "sl_mult": 1.5,
+   "trades": 0,
+   "sum_R": 0.0,
+   "winrate": null,
+   "maxdd_R": 0.0
+  },
+  {
+   "rr": 2.5,
+   "vol": 1.5,
+   "sl_mult": 1.2,
+   "trades": 0,
+   "sum_R": 0.0,
+   "winrate": null,
+   "maxdd_R": 0.0
+  },
+  {
+   "rr": 2.5,
+   "vol": 1.5,
+   "sl_mult": 1.5,
+   "trades": 0,
+   "sum_R": 0.0,
+   "winrate": null,
+   "maxdd_R": 0.0
+  },
+  {
+   "rr": 2.5,
+   "vol": 1.8,
+   "sl_mult": 1.2,
+   "trades": 0,
+   "sum_R": 0.0,
+   "winrate": null,
+   "maxdd_R": 0.0
+  },
+  {
+   "rr": 2.5,
+   "vol": 1.8,
+   "sl_mult": 1.5,
+   "trades": 0,
+   "sum_R": 0.0,
+   "winrate": null,
+   "maxdd_R": 0.0
+  },
+  {
+   "rr": 2.5,
+   "vol": 2.2,
+   "sl_mult": 1.2,
+   "trades": 0,
+   "sum_R": 0.0,
+   "winrate": null,
+   "maxdd_R": 0.0
+  },
+  {
+   "rr": 2.5,
+   "vol": 2.2,
+   "sl_mult": 1.5,
+   "trades": 0,
+   "sum_R": 0.0,
+   "winrate": null,
+   "maxdd_R": 0.0
+  },
+  {
+   "rr": 3.0,
+   "vol": 1.5,
+   "sl_mult": 1.2,
+   "trades": 0,
+   "sum_R": 0.0,
+   "winrate": null,
+   "maxdd_R": 0.0
+  },
+  {
+   "rr": 3.0,
+   "vol": 1.5,
+   "sl_mult": 1.5,
+   "trades": 0,
+   "sum_R": 0.0,
+   "winrate": null,
+   "maxdd_R": 0.0
+  },
+  {
+   "rr": 3.0,
+   "vol": 1.8,
+   "sl_mult": 1.2,
+   "trades": 0,
+   "sum_R": 0.0,
+   "winrate": null,
+   "maxdd_R": 0.0
+  },
+  {
+   "rr": 3.0,
+   "vol": 1.8,
+   "sl_mult": 1.5,
+   "trades": 0,
+   "sum_R": 0.0,
+   "winrate": null,
+   "maxdd_R": 0.0
+  },
+  {
+   "rr": 3.0,
+   "vol": 2.2,
+   "sl_mult": 1.2,
+   "trades": 0,
+   "sum_R": 0.0,
+   "winrate": null,
+   "maxdd_R": 0.0
+  },
+  {
+   "rr": 3.0,
+   "vol": 2.2,
+   "sl_mult": 1.5,
+   "trades": 0,
+   "sum_R": 0.0,
+   "winrate": null,
+   "maxdd_R": 0.0
+  }
+ ],
+ "notes": [
+  "OBI-фильтр и лимит 4 позиции не смоделированы",
+  "180d/365d - сигналы на 5m, тренд 25m (устойчивость правил на другом темпе)",
+  "SL и TP в одной свече = засчитан SL (худший случай), как в live",
+  "окна собираются из независимых под-отрезков (небольшой пограничный эффект)",
+  "1R = 1% баланса (~10$ при $1000, без компаунда)"
+ ]
+}
