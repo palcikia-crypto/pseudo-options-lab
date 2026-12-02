@@ -1,3 +1,4 @@
-[2026-12-01T07:53:54+00:00] engine start (Gate.io), fetch budget 240s
-[2026-12-01T07:54:23+00:00] fetch done in 29.5s: ok=15 skipped=0
-[2026-12-01T07:54:23+00:00] pos=0 pending=0 bal=1000.00 day=0.00
+[2026-12-02T05:40:59+00:00] engine start (Gate.io), fetch budget 240s
+[2026-12-02T05:40:59+00:00] новый UTC день, старт 1000.00
+[2026-12-02T05:41:24+00:00] fetch done in 25.4s: ok=15 skipped=0
+[2026-12-02T05:41:24+00:00] pos=0 pending=0 bal=1000.00 day=0.00
