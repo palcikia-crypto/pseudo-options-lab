@@ -1,10 +1,10 @@
 {
  "balance": 1000.0,
- "day_key": "2026-12-02",
+ "day_key": "2026-12-03",
  "day_start_balance": 1000.0,
  "realized_day": 0.0,
  "paused_until": 0,
- "last_run_ms": 1796190059339,
+ "last_run_ms": 1796281037299,
  "positions": [],
  "pending": []
 }
