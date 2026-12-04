@@ -4,7 +4,20 @@
  "day_start_balance": 1000.0,
  "realized_day": 0.0,
  "paused_until": 0,
- "last_run_ms": 1796366782072,
+ "last_run_ms": 1796399313493,
  "positions": [],
- "pending": []
+ "pending": [
+  {
+   "symbol": "NEAR_USDT",
+   "side": "short",
+   "qty": 575.421291,
+   "price": 3.2249,
+   "t": 1796399313493,
+   "sl_dist": 0.017378571428571514,
+   "rsi": 34.21531943065169,
+   "atr_pct": 0.3599,
+   "vol_mult": 2.46,
+   "obi": 0.157
+  }
+ ]
 }

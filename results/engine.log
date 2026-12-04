@@ -1,4 +1,4 @@
-[2026-12-04T06:46:22+00:00] engine start (Gate.io), fetch budget 240s
-[2026-12-04T06:46:22+00:00] новый UTC день, старт 1000.00
-[2026-12-04T06:46:41+00:00] fetch done in 19.0s: ok=15 skipped=0
-[2026-12-04T06:46:41+00:00] pos=0 pending=0 bal=1000.00 day=0.00
+[2026-12-04T15:48:33+00:00] engine start (Gate.io), fetch budget 240s
+[2026-12-04T15:48:59+00:00] fetch done in 25.6s: ok=15 skipped=0
+[2026-12-04T15:48:59+00:00] signal POST-ONLY NEAR_USDT short @ 3.2249 qty=575.421291 ticket=10.00
+[2026-12-04T15:48:59+00:00] pos=0 pending=1 bal=1000.00 day=0.00
