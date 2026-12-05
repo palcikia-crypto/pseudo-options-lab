@@ -1,6 +1,4 @@
-[2026-12-04T23:07:08+00:00] engine start (Gate.io), fetch budget 240s
-[2026-12-04T23:07:28+00:00] fetch done in 19.9s: ok=15 skipped=0
-[2026-12-04T23:07:28+00:00] FILL NEAR_USDT short @ 3.2249 qty=575.421291 sl=3.24228 tp=3.18145
-[2026-12-04T23:07:28+00:00] BE NEAR_USDT sl->3.22297
-[2026-12-04T23:07:28+00:00] close NEAR_USDT tp pnl=23.53 bal=1023.53
-[2026-12-04T23:07:28+00:00] pos=0 pending=0 bal=1023.53 day=23.53
+[2026-12-05T04:40:14+00:00] engine start (Gate.io), fetch budget 240s
+[2026-12-05T04:40:14+00:00] новый UTC день, старт 1023.53
+[2026-12-05T04:40:33+00:00] fetch done in 18.3s: ok=15 skipped=0
+[2026-12-05T04:40:33+00:00] pos=0 pending=0 bal=1023.53 day=0.00
