@@ -1,4 +1,4 @@
-[2026-12-05T14:10:18+00:00] engine start (Gate.io), fetch budget 240s
-[2026-12-05T14:10:38+00:00] fetch done in 20.0s: ok=15 skipped=0
-[2026-12-05T14:10:38+00:00] signal POST-ONLY OP_USDT long @ 0.05832 qty=32273.325288 ticket=10.24
-[2026-12-05T14:10:38+00:00] pos=0 pending=1 bal=1023.53 day=0.00
+[2026-12-05T21:58:55+00:00] engine start (Gate.io), fetch budget 240s
+[2026-12-05T21:59:16+00:00] fetch done in 20.6s: ok=15 skipped=0
+[2026-12-05T21:59:16+00:00] cancel OP_USDT long @ 0.05832 (нет fill за 2 бара)
+[2026-12-05T21:59:16+00:00] pos=0 pending=0 bal=1023.53 day=0.00

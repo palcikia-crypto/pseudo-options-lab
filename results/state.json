@@ -4,20 +4,7 @@
  "day_start_balance": 1023.5254591208413,
  "realized_day": 0.0,
  "paused_until": 0,
- "last_run_ms": 1796479818717,
+ "last_run_ms": 1796507935534,
  "positions": [],
- "pending": [
-  {
-   "symbol": "OP_USDT",
-   "side": "long",
-   "qty": 32273.325288,
-   "price": 0.05832,
-   "t": 1796479818717,
-   "sl_dist": 0.0003171428571428598,
-   "rsi": 61.377318002964195,
-   "atr_pct": 0.3628,
-   "vol_mult": 3.72,
-   "obi": 1.545
-  }
- ]
+ "pending": []
 }
