@@ -1,4 +1,6 @@
-[2026-12-05T21:58:55+00:00] engine start (Gate.io), fetch budget 240s
-[2026-12-05T21:59:16+00:00] fetch done in 20.6s: ok=15 skipped=0
-[2026-12-05T21:59:16+00:00] cancel OP_USDT long @ 0.05832 (нет fill за 2 бара)
-[2026-12-05T21:59:16+00:00] pos=0 pending=0 bal=1023.53 day=0.00
+[2026-12-06T03:08:28+00:00] engine start (Gate.io), fetch budget 240s
+[2026-12-06T03:08:28+00:00] новый UTC день, старт 1023.53
+[2026-12-06T03:08:59+00:00] fetch done in 31.3s: ok=15 skipped=0
+[2026-12-06T03:08:59+00:00] signal POST-ONLY BTC_USDT long @ 43853.4 qty=0.091171 ticket=10.24
+[2026-12-06T03:08:59+00:00] signal POST-ONLY AVAX_USDT long @ 5.459 qty=837.97406 ticket=10.24
+[2026-12-06T03:08:59+00:00] pos=0 pending=2 bal=1023.53 day=0.00

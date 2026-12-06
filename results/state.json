@@ -1,10 +1,35 @@
 {
  "balance": 1023.5254591208413,
- "day_key": "2026-12-05",
+ "day_key": "2026-12-06",
  "day_start_balance": 1023.5254591208413,
  "realized_day": 0.0,
  "paused_until": 0,
- "last_run_ms": 1796507935534,
+ "last_run_ms": 1796526508027,
  "positions": [],
- "pending": []
+ "pending": [
+  {
+   "symbol": "BTC_USDT",
+   "side": "long",
+   "qty": 0.091171,
+   "price": 43853.4,
+   "t": 1796526508027,
+   "sl_dist": 112.26428571428448,
+   "rsi": 66.34047536268275,
+   "atr_pct": 0.1705,
+   "vol_mult": 2.47,
+   "obi": 4.508
+  },
+  {
+   "symbol": "AVAX_USDT",
+   "side": "long",
+   "qty": 837.97406,
+   "price": 5.459,
+   "t": 1796526508027,
+   "sl_dist": 0.012214285714285797,
+   "rsi": 59.69186298066871,
+   "atr_pct": 0.1491,
+   "vol_mult": 2.01,
+   "obi": 1.844
+  }
+ ]
 }
