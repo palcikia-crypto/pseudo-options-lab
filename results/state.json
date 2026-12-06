@@ -8,7 +8,7 @@
  "positions": [],
  "pending": [
   {
-   "symbol": "BTC_USDT",
+   "symbol": "ETH_USDT",
    "side": "long",
    "qty": 0.070005,
    "price": 45557.8,
