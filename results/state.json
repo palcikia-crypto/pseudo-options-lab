@@ -4,20 +4,7 @@
  "day_start_balance": 1023.5254591208413,
  "realized_day": 0.0,
  "paused_until": 0,
- "last_run_ms": 1796560141313,
+ "last_run_ms": 1796590266669,
  "positions": [],
- "pending": [
-  {
-   "symbol": "ETH_USDT",
-   "side": "long",
-   "qty": 0.070005,
-   "price": 45557.8,
-   "t": 1796560141313,
-   "sl_dist": 146.20714285714192,
-   "rsi": 74.21609523435306,
-   "atr_pct": 0.2141,
-   "vol_mult": 2.82,
-   "obi": 14.068
-  }
- ]
+ "pending": []
 }
