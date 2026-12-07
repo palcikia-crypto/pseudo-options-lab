@@ -1,4 +1,4 @@
-[2026-12-06T20:51:06+00:00] engine start (Gate.io), fetch budget 240s
-[2026-12-06T20:51:32+00:00] fetch done in 25.6s: ok=15 skipped=0
-[2026-12-06T20:51:32+00:00] cancel ETH_USDT long @ 45557.8 (нет fill за 2 бара)
-[2026-12-06T20:51:32+00:00] pos=0 pending=0 bal=1023.53 day=0.00
+[2026-12-07T02:25:33+00:00] engine start (Gate.io), fetch budget 240s
+[2026-12-07T02:25:33+00:00] новый UTC день, старт 1023.53
+[2026-12-07T02:26:04+00:00] fetch done in 31.1s: ok=15 skipped=0
+[2026-12-07T02:26:04+00:00] pos=0 pending=0 bal=1023.53 day=0.00
