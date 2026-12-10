@@ -6,5 +6,30 @@
  "paused_until": 0,
  "last_run_ms": 1796918254023,
  "positions": [],
- "pending": []
+ "pending": [
+  {
+   "symbol": "LINK_USDT",
+   "side": "short",
+   "qty": 649.857434,
+   "price": 7.258,
+   "t": 1796918322793,
+   "sl_dist": 0.015750000000000028,
+   "rsi": 43.21228297403818,
+   "atr_pct": 0.1444,
+   "vol_mult": 2.09,
+   "obi": 0.436
+  },
+  {
+   "symbol": "PEPE_USDT",
+   "side": "short",
+   "qty": 1098034975.30206,
+   "price": 3.593e-06,
+   "t": 1796918322793,
+   "sl_dist": 9.3214285714285e-09,
+   "rsi": 26.589063401311932,
+   "atr_pct": 0.1732,
+   "vol_mult": 6.68,
+   "obi": 0.419
+  }
+ ]
 }
