@@ -1,3 +1,7 @@
-[2026-12-10T15:57:34+00:00] engine start (Gate.io), fetch budget 240s
-[2026-12-10T15:57:54+00:00] fetch done in 20.4s: ok=15 skipped=0
-[2026-12-10T15:57:54+00:00] pos=0 pending=0 bal=1023.53 day=0.00
+[2026-12-11T07:59:34+00:00] engine start (Gate.io), fetch budget 240s
+[2026-12-11T07:59:34+00:00] новый UTC день, старт 1023.53
+[2026-12-11T07:59:53+00:00] fetch done in 19.1s: ok=15 skipped=0
+[2026-12-11T07:59:53+00:00] cancel LINK_USDT short @ 7.258 (нет fill за 2 бара)
+[2026-12-11T07:59:53+00:00] FILL PEPE_USDT short @ 3.593e-06 qty=1098034975.30206 sl=3.60232e-06 tp=3.5697e-06
+[2026-12-11T07:59:53+00:00] close PEPE_USDT sl pnl=-15.77 bal=1007.76
+[2026-12-11T07:59:53+00:00] pos=0 pending=0 bal=1007.76 day=-15.77
